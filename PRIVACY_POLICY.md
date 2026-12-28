@@ -4,6 +4,7 @@
 **Application:** Fish Battle Reef (`com.psygames.fishbattlereef`)  
 **Service Provider / Developer:** Psyman (Dumitru Ionut)  
 **Contact Email:** [dum.ionut94@gmail.com](mailto:dum.ionut94@gmail.com)  
+**Official Policy URL:** [https://psyman20.github.io/fish-battle-reef/](https://psyman20.github.io/fish-battle-reef/)  
 **Repository:** [https://github.com/Psyman20/FishBattleReef](https://github.com/Psyman20/FishBattleReef)
 
 ---

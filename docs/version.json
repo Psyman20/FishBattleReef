@@ -1,0 +1,10 @@
+{
+  "latest_version": "1.0.0",
+  "version_code": 1,
+  "min_version_code": 1,
+  "force_update": false,
+  "title": "UPDATE AVAILABLE",
+  "message": "A new version of Fish Battle Reef is available on Google Play!\nUpdate now to dive in with the latest fish, bosses, and reef improvements!",
+  "release_notes": "• 20 hand-painted fish species across 9 collectible color variations (180 total morphs!)\n• 20 unique ocean bosses with interactive Parry, Rally Dodge, Reef Rush, and tappable hazards\n• 20 collectible Mythic & Boss Reef Charms + 12-node Relic Skill Tree\n• Rainbow Training Dojo (3 minigames) with 3/3/3 mastery & free Color Switcher\n• 10 placeable tank decorations including 12h Coral Breeding Nest, Daily Chest, & Bubble Volcano",
+  "store_url": "https://play.google.com/store/apps/details?id=com.psygames.fishbattlereef"
+}

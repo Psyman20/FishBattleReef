@@ -15,8 +15,12 @@ Developed by **Psyman** (`dum.ionut94@gmail.com`).
 
 ---
 
-## 🔒 Privacy Policy
-See [PRIVACY_POLICY.md](PRIVACY_POLICY.md) for the official Privacy Policy for **Fish Battle Reef** (`com.psygames.fishbattlereef`).
+## 🔒 Privacy Policy & Terms of Service
+The official Privacy Policy and Terms of Service are hosted via GitHub Pages:
+👉 **[https://psyman20.github.io/fish-battle-reef/](https://psyman20.github.io/fish-battle-reef/)**
+- Privacy Policy: `https://psyman20.github.io/fish-battle-reef/#privacy`
+- Terms of Service: `https://psyman20.github.io/fish-battle-reef/#terms`
+- Remote Version Metadata: `https://psyman20.github.io/fish-battle-reef/version.json`
 
 ---
 
