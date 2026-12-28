@@ -2877,7 +2877,7 @@ func _on_boss_retreated() -> void:
 
 func _on_boss_telegraph_started(special_name: String) -> void:
 	AudioManager.play_boss_telegraph()
-	_boss_name_label.text = "⚡ %s! TAP BOSS NOW TO PARRY & COUNTER!" % special_name
+	_boss_name_label.text = "⚡ %s — TAP BOSS TO PARRY!" % special_name
 	if _boss_banner_telegraph_style != null:
 		_boss_banner.add_theme_stylebox_override("panel", _boss_banner_telegraph_style)
 	if is_instance_valid(_active_boss) and _active_boss.has_method("get_combat_center"):
