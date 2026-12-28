@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FishSpecies" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/FishSpecies.gd" id="1_species"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fish/anglerfish.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_species")
+id = "anglerfish"
+display_name = "Lantern Anglerfish"
+description = "A deep-reef mystic whose starlight lure grants allies 20% 2x Critical Hits."
+rarity = "Legendary"
+cost_coins = 2400000
+coins_per_minute = 720.0
+bubble_value = 170
+pearl_chance = 0.36
+bubble_interval = 10.0
+swim_speed = 92.0
+turn_rate = 3.5
+schooling_weight = 0.08
+preferred_depth_min = 0.42
+preferred_depth_max = 0.86
+base_scale = 1.28
+xp_to_juvenile = 380
+xp_to_adult = 1010
+base_hp = 385
+base_atk = 94
+base_def = 33
+attack_cooldown = 1.12
+body_color = Color(0.28, 0.2, 0.46, 1)
+fin_color = Color(0.56, 0.42, 0.82, 0.94)
+accent_color = Color(1.0, 0.95, 0.56, 1)
+pattern_type = "angler_lure"
+custom_texture = ExtResource("2_tex")

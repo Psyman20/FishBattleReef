@@ -1,0 +1,1602 @@
+[gd_scene format=3 uid="uid://plrbi0gp612e"]
+
+[ext_resource type="Script" uid="uid://d0l7u3iyc8ox7" path="res://scenes/main/MainTank.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/ui/OfflinePopup.tscn" id="2_offline"]
+[ext_resource type="PackedScene" path="res://scenes/ui/TreasureChestPopup.tscn" id="3_chest"]
+[ext_resource type="Script" path="res://scenes/ui/TouchScrollContainer.gd" id="4_touch_scroll"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ShinyTrainingPopup.tscn" id="5_shiny_train"]
+
+[sub_resource type="Gradient" id="Gradient_water"]
+offsets = PackedFloat32Array(0, 0.28, 0.72, 1)
+colors = PackedColorArray(0.33, 0.83, 0.86, 1, 0.14, 0.56, 0.71, 1, 0.08, 0.33, 0.49, 1, 0.05, 0.2, 0.34, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_water"]
+gradient = SubResource("Gradient_water")
+height = 256
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+
+[node name="MainTank" type="Node2D" unique_id=369737901]
+script = ExtResource("1_main")
+
+[node name="BackgroundLayer" type="CanvasLayer" parent="." unique_id=1685521807]
+layer = -10
+
+[node name="WaterGradient" type="TextureRect" parent="BackgroundLayer" unique_id=1071813752]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_water")
+expand_mode = 1
+
+[node name="TankAtmosphere" type="Node2D" parent="." unique_id=1085984580]
+
+[node name="FoodLayer" type="Node2D" parent="." unique_id=2052370153]
+
+[node name="FishLayer" type="Node2D" parent="." unique_id=1947887096]
+
+[node name="BossLayer" type="Node2D" parent="." unique_id=266028083]
+
+[node name="BubbleLayer" type="Node2D" parent="." unique_id=1813789451]
+
+[node name="FxLayer" type="Node2D" parent="." unique_id=1258956527]
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=2054127084]
+layer = 10
+
+[node name="SafeArea" type="MarginContainer" parent="HUD" unique_id=496696048]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 64
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 42
+
+[node name="MainVBox" type="VBoxContainer" parent="HUD/SafeArea" unique_id=337215420]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="TopBar" type="HBoxContainer" parent="HUD/SafeArea/MainVBox" unique_id=1143015092]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="ReefInfoPill" type="PanelContainer" parent="HUD/SafeArea/MainVBox/TopBar" unique_id=1995011549]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ReefInfoVBox" type="VBoxContainer" parent="HUD/SafeArea/MainVBox/TopBar/ReefInfoPill" unique_id=1945713376]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="TitleLabel" type="Label" parent="HUD/SafeArea/MainVBox/TopBar/ReefInfoPill/ReefInfoVBox" unique_id=1834926901]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.99, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "Fish Battle Reef"
+
+[node name="RateLabel" type="Label" parent="HUD/SafeArea/MainVBox/TopBar/ReefInfoPill/ReefInfoVBox" unique_id=576609781]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.94, 0.98, 0.95)
+theme_override_font_sizes/font_size = 20
+text = "Day 5:00  •  1/10 fish"
+
+[node name="CurrencyRow" type="HBoxContainer" parent="HUD/SafeArea/MainVBox/TopBar" unique_id=1117028430]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CoinsPill" type="PanelContainer" parent="HUD/SafeArea/MainVBox/TopBar/CurrencyRow" unique_id=1391547648]
+custom_minimum_size = Vector2(136, 0)
+layout_mode = 2
+
+[node name="CoinsLabel" type="Label" parent="HUD/SafeArea/MainVBox/TopBar/CurrencyRow/CoinsPill" unique_id=621626087]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.87, 0.36, 1)
+theme_override_font_sizes/font_size = 22
+text = "50 Coins"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PearlsPill" type="PanelContainer" parent="HUD/SafeArea/MainVBox/TopBar/CurrencyRow" unique_id=650250764]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+
+[node name="PearlsLabel" type="Label" parent="HUD/SafeArea/MainVBox/TopBar/CurrencyRow/PearlsPill" unique_id=1433718182]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.82, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "2 Pearls"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="QuestsButton" type="Button" parent="HUD/SafeArea/MainVBox/TopBar/CurrencyRow"]
+custom_minimum_size = Vector2(114, 76)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Quests"
+clip_text = true
+
+[node name="CollectionButton" type="Button" parent="HUD/SafeArea/MainVBox/TopBar/CurrencyRow" unique_id=1320578523]
+custom_minimum_size = Vector2(114, 76)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Collection"
+clip_text = true
+
+[node name="SettingsButton" type="Button" parent="HUD/SafeArea/MainVBox/TopBar/CurrencyRow" unique_id=319051848]
+custom_minimum_size = Vector2(114, 76)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Settings"
+clip_text = true
+
+[node name="BossBanner" type="PanelContainer" parent="HUD/SafeArea/MainVBox" unique_id=442010952]
+visible = false
+layout_mode = 2
+
+[node name="BossBannerVBox" type="VBoxContainer" parent="HUD/SafeArea/MainVBox/BossBanner" unique_id=1286942446]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BossHeaderRow" type="HBoxContainer" parent="HUD/SafeArea/MainVBox/BossBanner/BossBannerVBox" unique_id=1064422496]
+layout_mode = 2
+
+[node name="BossNameLabel" type="Label" parent="HUD/SafeArea/MainVBox/BossBanner/BossBannerVBox/BossHeaderRow" unique_id=1610339491]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.88, 0.82, 1)
+theme_override_font_sizes/font_size = 26
+text = "Giant Reef Crab Lv.1"
+
+[node name="BossHpLabel" type="Label" parent="HUD/SafeArea/MainVBox/BossBanner/BossBannerVBox/BossHeaderRow" unique_id=380469109]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.72, 1)
+theme_override_font_sizes/font_size = 24
+text = "240 / 240 HP"
+
+[node name="BossHpBar" type="ProgressBar" parent="HUD/SafeArea/MainVBox/BossBanner/BossBannerVBox" unique_id=1606652884]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+max_value = 240.0
+value = 240.0
+show_percentage = false
+
+[node name="BossHpTrailBar" type="ProgressBar" parent="HUD/SafeArea/MainVBox/BossBanner/BossBannerVBox/BossHpBar"]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+max_value = 240.0
+value = 240.0
+show_percentage = false
+
+[node name="EnrageNotch" type="ColorRect" parent="HUD/SafeArea/MainVBox/BossBanner/BossBannerVBox/BossHpBar"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -2.0
+offset_right = 2.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.94, 0.62, 0.85)
+
+[node name="DecorEditBanner" type="PanelContainer" parent="HUD/SafeArea/MainVBox"]
+visible = false
+layout_mode = 2
+
+[node name="DecorEditRow" type="HBoxContainer" parent="HUD/SafeArea/MainVBox/DecorEditBanner"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="DecorEditLabel" type="Label" parent="HUD/SafeArea/MainVBox/DecorEditBanner/DecorEditRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.96, 0.82, 1)
+theme_override_font_sizes/font_size = 22
+text = "Drag any decor along the seafloor to customize!"
+autowrap_mode = 3
+
+[node name="ResetDecorLayoutButton" type="Button" parent="HUD/SafeArea/MainVBox/DecorEditBanner/DecorEditRow"]
+custom_minimum_size = Vector2(120, 64)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 22
+text = "Reset"
+
+[node name="DoneDecorLayoutButton" type="Button" parent="HUD/SafeArea/MainVBox/DecorEditBanner/DecorEditRow"]
+custom_minimum_size = Vector2(124, 64)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 23
+text = "Done"
+
+[node name="ToastPanel" type="PanelContainer" parent="HUD/SafeArea/MainVBox" unique_id=337421996]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 1
+
+[node name="ToastLabel" type="Label" parent="HUD/SafeArea/MainVBox/ToastPanel" unique_id=989753690]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.84, 1)
+theme_override_font_sizes/font_size = 24
+text = "Welcome to Fish Battle Reef!"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="HintLabel" type="Label" parent="HUD/SafeArea/MainVBox" unique_id=1421636]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.99, 1, 0.84)
+theme_override_font_sizes/font_size = 24
+text = "Tap water to feed  •  Tap fish to inspect  •  Tap bubbles to collect"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="HUD/SafeArea/MainVBox" unique_id=1232553928]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="BottomArea" type="VBoxContainer" parent="HUD/SafeArea/MainVBox" unique_id=1280087891]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="ShopDrawer" type="PanelContainer" parent="HUD/SafeArea/MainVBox/BottomArea" unique_id=561525223]
+visible = false
+custom_minimum_size = Vector2(0, 620)
+layout_mode = 2
+
+[node name="DrawerMargin" type="MarginContainer" parent="HUD/SafeArea/MainVBox/BottomArea/ShopDrawer" unique_id=1052267012]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="DrawerVBox" type="VBoxContainer" parent="HUD/SafeArea/MainVBox/BottomArea/ShopDrawer/DrawerMargin" unique_id=663465827]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="DrawerHeader" type="HBoxContainer" parent="HUD/SafeArea/MainVBox/BottomArea/ShopDrawer/DrawerMargin/DrawerVBox" unique_id=208472104]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ShopTitle" type="Label" parent="HUD/SafeArea/MainVBox/BottomArea/ShopDrawer/DrawerMargin/DrawerVBox/DrawerHeader" unique_id=321456109]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.98, 0.99, 1, 1)
+theme_override_font_sizes/font_size = 34
+text = "Adopt New Fish"
+
+[node name="EditDecorLayoutButton" type="Button" parent="HUD/SafeArea/MainVBox/BottomArea/ShopDrawer/DrawerMargin/DrawerVBox/DrawerHeader"]
+visible = false
+custom_minimum_size = Vector2(218, 62)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Edit Placement"
+
+[node name="CloseDrawerButton" type="Button" parent="HUD/SafeArea/MainVBox/BottomArea/ShopDrawer/DrawerMargin/DrawerVBox/DrawerHeader" unique_id=377124637]
+custom_minimum_size = Vector2(120, 62)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Close"
+
+[node name="ShopScroll" type="ScrollContainer" parent="HUD/SafeArea/MainVBox/BottomArea/ShopDrawer/DrawerMargin/DrawerVBox" unique_id=770829313]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+script = ExtResource("4_touch_scroll")
+
+[node name="ShopList" type="VBoxContainer" parent="HUD/SafeArea/MainVBox/BottomArea/ShopDrawer/DrawerMargin/DrawerVBox/ShopScroll" unique_id=1190591762]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="ReefRushButton" type="Button" parent="HUD/SafeArea/MainVBox/BottomArea"]
+visible = false
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+theme_override_font_sizes/font_size = 25
+text = "Reef Rush 0%  •  Tap Water: Rally Dodge"
+
+[node name="ReefRushFillBar" type="ProgressBar" parent="HUD/SafeArea/MainVBox/BottomArea/ReefRushButton"]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+max_value = 100.0
+value = 0.0
+show_percentage = false
+
+[node name="BattleSpellBar" type="HBoxContainer" parent="HUD/SafeArea/MainVBox/BottomArea"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TidalHealButton" type="Button" parent="HUD/SafeArea/MainVBox/BottomArea/BattleSpellBar"]
+custom_minimum_size = Vector2(0, 78)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+text = "Tidal Heal (+22% HP)"
+
+[node name="ReefSurgeButton" type="Button" parent="HUD/SafeArea/MainVBox/BottomArea/BattleSpellBar"]
+custom_minimum_size = Vector2(0, 78)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+text = "Reef Surge (+35% Spd)"
+
+[node name="DockBar" type="HBoxContainer" parent="HUD/SafeArea/MainVBox/BottomArea" unique_id=863069847]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BossButton" type="Button" parent="HUD/SafeArea/MainVBox/BottomArea/DockBar" unique_id=926347085]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+text = "Boss Crab"
+
+[node name="FishShopButton" type="Button" parent="HUD/SafeArea/MainVBox/BottomArea/DockBar" unique_id=1600437452]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 25
+text = "Fish Shop"
+
+[node name="DecorShopButton" type="Button" parent="HUD/SafeArea/MainVBox/BottomArea/DockBar" unique_id=971334028]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 25
+text = "Decor"
+
+[node name="RelicsButton" type="Button" parent="HUD/SafeArea/MainVBox/BottomArea/DockBar"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 25
+text = "Relics"
+
+[node name="ModalLayer" type="CanvasLayer" parent="." unique_id=1631406299]
+layer = 20
+
+[node name="OfflinePopup" parent="ModalLayer" unique_id=1331826018 instance=ExtResource("2_offline")]
+
+[node name="TreasureChestPopup" parent="ModalLayer" instance=ExtResource("3_chest")]
+
+[node name="SettingsPopup" type="Control" parent="ModalLayer" unique_id=652852016]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="ModalLayer/SettingsPopup" unique_id=125537166]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.11, 0.19, 0.74)
+
+[node name="CenterContainer" type="CenterContainer" parent="ModalLayer/SettingsPopup" unique_id=150882420]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="ModalLayer/SettingsPopup/CenterContainer" unique_id=2005961406]
+custom_minimum_size = Vector2(840, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="ModalLayer/SettingsPopup/CenterContainer/Card" unique_id=1856045251]
+layout_mode = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 36
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 40
+
+[node name="VBox" type="VBoxContainer" parent="ModalLayer/SettingsPopup/CenterContainer/Card/Margin" unique_id=2042680243]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="HeaderRow" type="HBoxContainer" parent="ModalLayer/SettingsPopup/CenterContainer/Card/Margin/VBox" unique_id=1219979693]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="ModalLayer/SettingsPopup/CenterContainer/Card/Margin/VBox/HeaderRow" unique_id=437380544]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.11, 0.29, 0.39, 1)
+theme_override_font_sizes/font_size = 44
+text = "Settings"
+
+[node name="CloseSettingsButton" type="Button" parent="ModalLayer/SettingsPopup/CenterContainer/Card/Margin/VBox/HeaderRow" unique_id=173618910]
+custom_minimum_size = Vector2(130, 68)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Close"
+
+[node name="StatsLabel" type="Label" parent="ModalLayer/SettingsPopup/CenterContainer/Card/Margin/VBox" unique_id=1350782479]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.24, 0.39, 0.47, 1)
+theme_override_font_sizes/font_size = 26
+text = "Fish: 2/10  •  Bubbles Popped: 0  •  Flakes Fed: 0"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="SoundToggleButton" type="Button" parent="ModalLayer/SettingsPopup/CenterContainer/Card/Margin/VBox" unique_id=2116435407]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Sound Effects: ON"
+
+[node name="MusicToggleButton" type="Button" parent="ModalLayer/SettingsPopup/CenterContainer/Card/Margin/VBox"]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Music: ON"
+
+[node name="HapticsToggleButton" type="Button" parent="ModalLayer/SettingsPopup/CenterContainer/Card/Margin/VBox"]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Haptics: ON"
+
+[node name="ThemeLabel" type="Label" parent="ModalLayer/SettingsPopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.11, 0.29, 0.39, 1)
+theme_override_font_sizes/font_size = 26
+text = "Tank Theme"
+horizontal_alignment = 1
+
+[node name="ThemeGrid" type="GridContainer" parent="ModalLayer/SettingsPopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 2
+
+[node name="ThemeLagoonBtn" type="Button" parent="ModalLayer/SettingsPopup/CenterContainer/Card/Margin/VBox/ThemeGrid"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "Tropical Lagoon"
+
+[node name="ThemeVolcanicBtn" type="Button" parent="ModalLayer/SettingsPopup/CenterContainer/Card/Margin/VBox/ThemeGrid"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "Volcanic Caldera"
+
+[node name="ThemeAbyssBtn" type="Button" parent="ModalLayer/SettingsPopup/CenterContainer/Card/Margin/VBox/ThemeGrid"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "Midnight Abyss"
+
+[node name="ThemeAtlantisBtn" type="Button" parent="ModalLayer/SettingsPopup/CenterContainer/Card/Margin/VBox/ThemeGrid"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "Golden Atlantis"
+
+[node name="ResetButton" type="Button" parent="ModalLayer/SettingsPopup/CenterContainer/Card/Margin/VBox" unique_id=2101129018]
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Reset Game"
+
+[node name="ConfirmResetBox" type="VBoxContainer" parent="ModalLayer/SettingsPopup/CenterContainer/Card/Margin/VBox" unique_id=1706526770]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ConfirmLabel" type="Label" parent="ModalLayer/SettingsPopup/CenterContainer/Card/Margin/VBox/ConfirmResetBox" unique_id=593260969]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.2, 0.18, 1)
+theme_override_font_sizes/font_size = 26
+text = "Reset your entire Fish Battle Reef?
+All fish, decor, coins, and pearls will be cleared."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ConfirmButtons" type="HBoxContainer" parent="ModalLayer/SettingsPopup/CenterContainer/Card/Margin/VBox/ConfirmResetBox" unique_id=542097978]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="CancelResetButton" type="Button" parent="ModalLayer/SettingsPopup/CenterContainer/Card/Margin/VBox/ConfirmResetBox/ConfirmButtons" unique_id=1303921653]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+text = "Cancel"
+
+[node name="ConfirmResetButton" type="Button" parent="ModalLayer/SettingsPopup/CenterContainer/Card/Margin/VBox/ConfirmResetBox/ConfirmButtons" unique_id=619391118]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+text = "Yes, Reset All"
+
+[node name="CollectionPopup" type="Control" parent="ModalLayer" unique_id=1850318781]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="ModalLayer/CollectionPopup" unique_id=66904509]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.11, 0.19, 0.74)
+
+[node name="CenterContainer" type="CenterContainer" parent="ModalLayer/CollectionPopup" unique_id=2140290779]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="ModalLayer/CollectionPopup/CenterContainer" unique_id=255282266]
+custom_minimum_size = Vector2(900, 920)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="ModalLayer/CollectionPopup/CenterContainer/Card" unique_id=1026420863]
+layout_mode = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 34
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 36
+
+[node name="VBox" type="VBoxContainer" parent="ModalLayer/CollectionPopup/CenterContainer/Card/Margin" unique_id=202207442]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="HeaderRow" type="HBoxContainer" parent="ModalLayer/CollectionPopup/CenterContainer/Card/Margin/VBox" unique_id=804133038]
+layout_mode = 2
+
+[node name="TitleVBox" type="VBoxContainer" parent="ModalLayer/CollectionPopup/CenterContainer/Card/Margin/VBox/HeaderRow" unique_id=898105362]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="TitleLabel" type="Label" parent="ModalLayer/CollectionPopup/CenterContainer/Card/Margin/VBox/HeaderRow/TitleVBox" unique_id=1929053377]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.11, 0.29, 0.39, 1)
+theme_override_font_sizes/font_size = 42
+text = "Reef Collection"
+
+[node name="ProgressLabel" type="Label" parent="ModalLayer/CollectionPopup/CenterContainer/Card/Margin/VBox/HeaderRow/TitleVBox" unique_id=873631228]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.28, 0.46, 0.54, 1)
+theme_override_font_sizes/font_size = 24
+text = "1 / 3 Fish Discovered"
+
+[node name="CloseCollectionButton" type="Button" parent="ModalLayer/CollectionPopup/CenterContainer/Card/Margin/VBox/HeaderRow" unique_id=931603991]
+custom_minimum_size = Vector2(130, 68)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Close"
+
+[node name="TabRow" type="HBoxContainer" parent="ModalLayer/CollectionPopup/CenterContainer/Card/Margin/VBox" unique_id=1342992204]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="FishTabButton" type="Button" parent="ModalLayer/CollectionPopup/CenterContainer/Card/Margin/VBox/TabRow" unique_id=830179979]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+text = "Fish (1/3)"
+
+[node name="BossesTabButton" type="Button" parent="ModalLayer/CollectionPopup/CenterContainer/Card/Margin/VBox/TabRow" unique_id=513816507]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+text = "Bosses (0/1)"
+
+[node name="GridScroll" type="ScrollContainer" parent="ModalLayer/CollectionPopup/CenterContainer/Card/Margin/VBox" unique_id=974146182]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+script = ExtResource("4_touch_scroll")
+
+[node name="CollectionGrid" type="GridContainer" parent="ModalLayer/CollectionPopup/CenterContainer/Card/Margin/VBox/GridScroll" unique_id=1821683706]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 22
+theme_override_constants/v_separation = 22
+columns = 2
+
+[node name="FishInspectPopup" type="Control" parent="ModalLayer"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Backdrop" type="ColorRect" parent="ModalLayer/FishInspectPopup"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.11, 0.19, 0.56)
+
+[node name="CenterContainer" type="CenterContainer" parent="ModalLayer/FishInspectPopup"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="ModalLayer/FishInspectPopup/CenterContainer"]
+custom_minimum_size = Vector2(840, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 34
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 36
+
+[node name="VBox" type="VBoxContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="HeaderRow" type="HBoxContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="IconSlot" type="CenterContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/HeaderRow"]
+custom_minimum_size = Vector2(88, 88)
+layout_mode = 2
+
+[node name="NameVBox" type="VBoxContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 4
+
+[node name="FishNameLabel" type="Label" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/HeaderRow/NameVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.11, 0.29, 0.39, 1)
+theme_override_font_sizes/font_size = 38
+text = "Pebble"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="SpeciesStageLabel" type="Label" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/HeaderRow/NameVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.24, 0.45, 0.54, 1)
+theme_override_font_sizes/font_size = 24
+text = "Sunset Guppy  •  Fry"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="CloseInspectButton" type="Button" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/HeaderRow"]
+custom_minimum_size = Vector2(126, 68)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 26
+text = "Close"
+
+[node name="RenameLockRow" type="HBoxContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="RenameInput" type="LineEdit" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/RenameLockRow"]
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 25
+placeholder_text = "Rename fish..."
+max_length = 16
+
+[node name="SaveNameButton" type="Button" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/RenameLockRow"]
+custom_minimum_size = Vector2(142, 66)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Rename"
+
+[node name="FavoriteLockButton" type="Button" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/RenameLockRow"]
+custom_minimum_size = Vector2(158, 66)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "♥ Lock"
+
+[node name="GrowthVBox" type="VBoxContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="GrowthLabel" type="Label" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/GrowthVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.18, 0.36, 0.44, 1)
+theme_override_font_sizes/font_size = 24
+text = "Growth: Fry → Juvenile (0 / 3 flakes)"
+
+[node name="GrowthBar" type="ProgressBar" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/GrowthVBox"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+max_value = 3.0
+show_percentage = false
+
+[node name="StatsRow" type="HBoxContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="HpPill" type="PanelContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/StatsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HpValue" type="Label" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/StatsRow/HpPill"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.14, 0.52, 0.34, 1)
+theme_override_font_sizes/font_size = 26
+text = "HP
+35 / 35"
+horizontal_alignment = 1
+
+[node name="AtkPill" type="PanelContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/StatsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AtkValue" type="Label" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/StatsRow/AtkPill"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.32, 0.16, 1)
+theme_override_font_sizes/font_size = 26
+text = "ATK
+7"
+horizontal_alignment = 1
+
+[node name="DefPill" type="PanelContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/StatsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DefValue" type="Label" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/StatsRow/DefPill"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.16, 0.42, 0.68, 1)
+theme_override_font_sizes/font_size = 26
+text = "DEF
+2"
+horizontal_alignment = 1
+
+[node name="RolePill" type="PanelContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+
+[node name="RoleVBox" type="VBoxContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/RolePill"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="RoleTitleLabel" type="Label" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/RolePill/RoleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.64, 0.36, 0.04, 1)
+theme_override_font_sizes/font_size = 24
+text = "Role: Swarm Striker"
+
+[node name="RoleDescLabel" type="Label" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/RolePill/RoleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.18, 0.34, 0.42, 1)
+theme_override_font_sizes/font_size = 21
+text = "Attacks 15% faster when 3 or more Sunset Guppies fight together."
+autowrap_mode = 3
+
+[node name="BondPill" type="PanelContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+
+[node name="BondVBox" type="VBoxContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/BondPill"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="BondTitleLabel" type="Label" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/BondPill/BondVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.22, 0.46, 1)
+theme_override_font_sizes/font_size = 23
+text = "Quirk: Daredevil  •  Bond ♥♡♡♡♡ Lv.1"
+
+[node name="BondDescLabel" type="Label" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/BondPill/BondVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.24, 0.34, 0.42, 1)
+theme_override_font_sizes/font_size = 20
+text = "+15% Crit, +10% ATK • Drag finger in tank to play & pet!"
+autowrap_mode = 3
+
+[node name="BondBar" type="ProgressBar" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/BondPill/BondVBox"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+max_value = 100.0
+value = 0.0
+show_percentage = false
+
+[node name="CharmSlotPanel" type="PanelContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+
+[node name="CharmHBox" type="HBoxContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/CharmSlotPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="CharmIconFrame" type="PanelContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/CharmSlotPanel/CharmHBox"]
+custom_minimum_size = Vector2(78, 78)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="CharmIconCanvas" type="Control" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/CharmSlotPanel/CharmHBox/CharmIconFrame"]
+layout_mode = 2
+
+[node name="CharmInfoVBox" type="VBoxContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/CharmSlotPanel/CharmHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 2
+
+[node name="CharmTitleLabel" type="Label" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/CharmSlotPanel/CharmHBox/CharmInfoVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.22, 0.56, 1)
+theme_override_font_sizes/font_size = 23
+text = "Reef Charm: None"
+
+[node name="CharmDescLabel" type="Label" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/CharmSlotPanel/CharmHBox/CharmInfoVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.38, 0.45, 1)
+theme_override_font_sizes/font_size = 19
+text = "Defeat bosses to loot unique Reef Charms!"
+autowrap_mode = 3
+
+[node name="ChangeCharmButton" type="Button" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/CharmSlotPanel/CharmHBox"]
+custom_minimum_size = Vector2(146, 68)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 22
+text = "Equip"
+
+[node name="ShinyTrainPanel" type="PanelContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox"]
+visible = false
+layout_mode = 2
+
+[node name="TrainVBox" type="VBoxContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/ShinyTrainPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TrainHeaderLabel" type="Label" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/ShinyTrainPanel/TrainVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.42, 0.02, 1)
+theme_override_font_sizes/font_size = 24
+text = "★ Rainbow Training Dojo"
+
+[node name="TrainSubLabel" type="Label" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/ShinyTrainPanel/TrainVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.24, 0.38, 0.45, 1)
+theme_override_font_sizes/font_size = 20
+text = "Max all 3 stats (5/5) for 2x Stats & Immortal Boss Revive!"
+autowrap_mode = 3
+
+[node name="TrainButtonsRow" type="HBoxContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/ShinyTrainPanel/TrainVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TrainHpButton" type="Button" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/ShinyTrainPanel/TrainVBox/TrainButtonsRow"]
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "Train HP
+0/5"
+
+[node name="TrainAtkButton" type="Button" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/ShinyTrainPanel/TrainVBox/TrainButtonsRow"]
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "Train ATK
+0/5"
+
+[node name="TrainDefButton" type="Button" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/ShinyTrainPanel/TrainVBox/TrainButtonsRow"]
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "Train DEF
+0/5"
+
+[node name="ReleaseButton" type="Button" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox"]
+custom_minimum_size = Vector2(0, 82)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Release to Ocean (+15 Coins)"
+
+[node name="ReleaseAllButton" type="Button" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox"]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Release All Fish (+15 Coins)"
+
+[node name="ConfirmReleaseBox" type="VBoxContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="ConfirmReleaseLabel" type="Label" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/ConfirmReleaseBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.24, 0.18, 1)
+theme_override_font_sizes/font_size = 24
+text = "Release Pebble back to the ocean for +15 Coins?"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ConfirmButtons" type="HBoxContainer" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/ConfirmReleaseBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="CancelReleaseButton" type="Button" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/ConfirmReleaseBox/ConfirmButtons"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+text = "Cancel"
+
+[node name="ConfirmReleaseButton" type="Button" parent="ModalLayer/FishInspectPopup/CenterContainer/Card/Margin/VBox/ConfirmReleaseBox/ConfirmButtons"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+text = "Confirm Release"
+
+[node name="RelicsPopup" type="Control" parent="ModalLayer"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Backdrop" type="ColorRect" parent="ModalLayer/RelicsPopup"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.11, 0.19, 0.78)
+
+[node name="CenterContainer" type="CenterContainer" parent="ModalLayer/RelicsPopup"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="ModalLayer/RelicsPopup/CenterContainer"]
+custom_minimum_size = Vector2(920, 1140)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="ModalLayer/RelicsPopup/CenterContainer/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 34
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 34
+theme_override_constants/margin_bottom = 34
+
+[node name="VBox" type="VBoxContainer" parent="ModalLayer/RelicsPopup/CenterContainer/Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="HeaderRow" type="HBoxContainer" parent="ModalLayer/RelicsPopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TitleVBox" type="VBoxContainer" parent="ModalLayer/RelicsPopup/CenterContainer/Card/Margin/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="TitleLabel" type="Label" parent="ModalLayer/RelicsPopup/CenterContainer/Card/Margin/VBox/HeaderRow/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.11, 0.29, 0.39, 1)
+theme_override_font_sizes/font_size = 42
+text = "Reef Relics"
+
+[node name="SubtitleLabel" type="Label" parent="ModalLayer/RelicsPopup/CenterContainer/Card/Margin/VBox/HeaderRow/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.28, 0.56, 1)
+theme_override_font_sizes/font_size = 24
+text = "Spend Pearls to unlock permanent reef blessings"
+
+[node name="PearlsBalancePill" type="PanelContainer" parent="ModalLayer/RelicsPopup/CenterContainer/Card/Margin/VBox/HeaderRow"]
+custom_minimum_size = Vector2(150, 68)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="PearlsBalanceLabel" type="Label" parent="ModalLayer/RelicsPopup/CenterContainer/Card/Margin/VBox/HeaderRow/PearlsBalancePill"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.82, 1, 1)
+theme_override_font_sizes/font_size = 26
+text = "2 Pearls"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CloseRelicsButton" type="Button" parent="ModalLayer/RelicsPopup/CenterContainer/Card/Margin/VBox/HeaderRow"]
+custom_minimum_size = Vector2(124, 68)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 26
+text = "Close"
+
+[node name="TreeFrame" type="PanelContainer" parent="ModalLayer/RelicsPopup/CenterContainer/Card/Margin/VBox"]
+custom_minimum_size = Vector2(0, 720)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="TreeScroll" type="ScrollContainer" parent="ModalLayer/RelicsPopup/CenterContainer/Card/Margin/VBox/TreeFrame"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+script = ExtResource("4_touch_scroll")
+
+[node name="TreeCanvas" type="Control" parent="ModalLayer/RelicsPopup/CenterContainer/Card/Margin/VBox/TreeFrame/TreeScroll"]
+custom_minimum_size = Vector2(820, 920)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DetailPanel" type="PanelContainer" parent="ModalLayer/RelicsPopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+
+[node name="DetailHBox" type="HBoxContainer" parent="ModalLayer/RelicsPopup/CenterContainer/Card/Margin/VBox/DetailPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="DetailIconFrame" type="PanelContainer" parent="ModalLayer/RelicsPopup/CenterContainer/Card/Margin/VBox/DetailPanel/DetailHBox"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="DetailIconCanvas" type="Control" parent="ModalLayer/RelicsPopup/CenterContainer/Card/Margin/VBox/DetailPanel/DetailHBox/DetailIconFrame"]
+layout_mode = 2
+
+[node name="DetailInfo" type="VBoxContainer" parent="ModalLayer/RelicsPopup/CenterContainer/Card/Margin/VBox/DetailPanel/DetailHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="DetailName" type="Label" parent="ModalLayer/RelicsPopup/CenterContainer/Card/Margin/VBox/DetailPanel/DetailHBox/DetailInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.11, 0.29, 0.39, 1)
+theme_override_font_sizes/font_size = 30
+text = "Reef Heart"
+
+[node name="DetailDesc" type="Label" parent="ModalLayer/RelicsPopup/CenterContainer/Card/Margin/VBox/DetailPanel/DetailHBox/DetailInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.24, 0.39, 0.47, 1)
+theme_override_font_sizes/font_size = 22
+text = "+15% Max HP for all fish in your tank."
+autowrap_mode = 3
+
+[node name="DetailReq" type="Label" parent="ModalLayer/RelicsPopup/CenterContainer/Card/Margin/VBox/DetailPanel/DetailHBox/DetailInfo"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.32, 0.22, 1)
+theme_override_font_sizes/font_size = 20
+text = "Requires: Reef Heart"
+
+[node name="UnlockRelicButton" type="Button" parent="ModalLayer/RelicsPopup/CenterContainer/Card/Margin/VBox/DetailPanel/DetailHBox"]
+custom_minimum_size = Vector2(236, 86)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 26
+text = "Unlock (3 P)"
+
+[node name="ShinyTrainingPopup" parent="ModalLayer" instance=ExtResource("5_shiny_train")]
+
+[node name="BossChallengePopup" type="Control" parent="ModalLayer"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Backdrop" type="ColorRect" parent="ModalLayer/BossChallengePopup"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.11, 0.19, 0.74)
+
+[node name="CenterContainer" type="CenterContainer" parent="ModalLayer/BossChallengePopup"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="ModalLayer/BossChallengePopup/CenterContainer"]
+custom_minimum_size = Vector2(900, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="ModalLayer/BossChallengePopup/CenterContainer/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 34
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 34
+theme_override_constants/margin_bottom = 34
+
+[node name="VBox" type="VBoxContainer" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="HeaderRow" type="HBoxContainer" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.56, 0.16, 0.14, 1)
+theme_override_font_sizes/font_size = 40
+text = "Boss Challenge"
+
+[node name="CloseBossPickerButton" type="Button" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox/HeaderRow"]
+custom_minimum_size = Vector2(126, 66)
+layout_mode = 2
+theme_override_font_sizes/font_size = 25
+text = "Close"
+
+[node name="PickerRow" type="HBoxContainer" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PrevBossButton" type="Button" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox/PickerRow"]
+custom_minimum_size = Vector2(138, 66)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "◀ Prev"
+
+[node name="BossIndexLabel" type="Label" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox/PickerRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.14, 0.34, 0.44, 1)
+theme_override_font_sizes/font_size = 25
+text = "Boss 1 / 15"
+horizontal_alignment = 1
+
+[node name="NextBossButton" type="Button" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox/PickerRow"]
+custom_minimum_size = Vector2(138, 66)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Next ▶"
+
+[node name="LatestBossButton" type="Button" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox/PickerRow"]
+custom_minimum_size = Vector2(128, 66)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Latest"
+
+[node name="BossCard" type="PanelContainer" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+
+[node name="BossHBox" type="HBoxContainer" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox/BossCard"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="BossArtFrame" type="PanelContainer" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox/BossCard/BossHBox"]
+custom_minimum_size = Vector2(216, 194)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="ArtMargin" type="MarginContainer" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox/BossCard/BossHBox/BossArtFrame"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="BossArtRect" type="TextureRect" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox/BossCard/BossHBox/BossArtFrame/ArtMargin"]
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BossInfoVBox" type="VBoxContainer" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox/BossCard/BossHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 6
+
+[node name="BossTitleLabel" type="Label" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox/BossCard/BossHBox/BossInfoVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56, 0.14, 0.12, 1)
+theme_override_font_sizes/font_size = 34
+text = "Giant Reef Crab"
+
+[node name="BossSubLabel" type="Label" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox/BossCard/BossHBox/BossInfoVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.28, 0.42, 0.48, 1)
+theme_override_font_sizes/font_size = 22
+text = "Armored Seafloor Boss"
+
+[node name="BossBadgeLabel" type="Label" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox/BossCard/BossHBox/BossInfoVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.46, 0.04, 1)
+theme_override_font_sizes/font_size = 22
+text = "NEXT BOSS • Unlocks Neon Tetra!"
+autowrap_mode = 3
+
+[node name="BossStatsLabel" type="Label" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox/BossCard/BossHBox/BossInfoVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.14, 0.30, 0.40, 1)
+theme_override_font_sizes/font_size = 22
+text = "HP 360 • ATK 17 • DEF 4 • Spd 1.02s"
+autowrap_mode = 3
+
+[node name="BossRewardsLabel" type="Label" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox/BossCard/BossHBox/BossInfoVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.18, 0.54, 0.36, 1)
+theme_override_font_sizes/font_size = 22
+text = "Victory: +180 Coins • +4 Pearls"
+autowrap_mode = 3
+
+[node name="BossCharmDropLabel" type="Label" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox/BossCard/BossHBox/BossInfoVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.46, 0.24, 0.68, 1)
+theme_override_font_sizes/font_size = 20
+text = "Loot Drop: Crab Carapace Charm"
+autowrap_mode = 3
+
+[node name="SynergyPanel" type="PanelContainer" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+
+[node name="SynergyVBox" type="VBoxContainer" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox/SynergyPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SquadHeaderLabel" type="Label" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox/SynergyPanel/SynergyVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.11, 0.31, 0.42, 1)
+theme_override_font_sizes/font_size = 24
+text = "Your Squad: 1/10 Fish (0 Adult)"
+autowrap_mode = 3
+
+[node name="SynergyListLabel" type="Label" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox/SynergyPanel/SynergyVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.20, 0.42, 0.34, 1)
+theme_override_font_sizes/font_size = 21
+text = "Active Synergies"
+autowrap_mode = 3
+
+[node name="LaunchBossButton" type="Button" parent="ModalLayer/BossChallengePopup/CenterContainer/Card/Margin/VBox"]
+custom_minimum_size = Vector2(0, 92)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Challenge Giant Reef Crab!"
+
+[node name="QuestsPopup" type="Control" parent="ModalLayer"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Backdrop" type="ColorRect" parent="ModalLayer/QuestsPopup"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.1, 0.17, 0.68)
+
+[node name="CenterContainer" type="CenterContainer" parent="ModalLayer/QuestsPopup"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="ModalLayer/QuestsPopup/CenterContainer"]
+custom_minimum_size = Vector2(920, 1280)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="ModalLayer/QuestsPopup/CenterContainer/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 28
+
+[node name="VBox" type="VBoxContainer" parent="ModalLayer/QuestsPopup/CenterContainer/Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="HeaderRow" type="HBoxContainer" parent="ModalLayer/QuestsPopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+
+[node name="TitleVBox" type="VBoxContainer" parent="ModalLayer/QuestsPopup/CenterContainer/Card/Margin/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="TitleLabel" type="Label" parent="ModalLayer/QuestsPopup/CenterContainer/Card/Margin/VBox/HeaderRow/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.11, 0.29, 0.39, 1)
+theme_override_font_sizes/font_size = 40
+text = "Quests & Rewards"
+
+[node name="SubtitleLabel" type="Label" parent="ModalLayer/QuestsPopup/CenterContainer/Card/Margin/VBox/HeaderRow/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.24, 0.45, 0.54, 1)
+theme_override_font_sizes/font_size = 21
+text = "Complete daily goals or watch an ad for 2x rewards!"
+
+[node name="CloseQuestsButton" type="Button" parent="ModalLayer/QuestsPopup/CenterContainer/Card/Margin/VBox/HeaderRow"]
+custom_minimum_size = Vector2(126, 68)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 25
+text = "Close"
+
+[node name="AdBonusPanel" type="PanelContainer" parent="ModalLayer/QuestsPopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+
+[node name="AdBonusHBox" type="HBoxContainer" parent="ModalLayer/QuestsPopup/CenterContainer/Card/Margin/VBox/AdBonusPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="AdBonusVBox" type="VBoxContainer" parent="ModalLayer/QuestsPopup/CenterContainer/Card/Margin/VBox/AdBonusPanel/AdBonusHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 4
+
+[node name="AdBonusTitle" type="Label" parent="ModalLayer/QuestsPopup/CenterContainer/Card/Margin/VBox/AdBonusPanel/AdBonusHBox/AdBonusVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.36, 0.02, 1)
+theme_override_font_sizes/font_size = 26
+text = "★ Sponsor Bonus Chest"
+
+[node name="AdBonusDesc" type="Label" parent="ModalLayer/QuestsPopup/CenterContainer/Card/Margin/VBox/AdBonusPanel/AdBonusHBox/AdBonusVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.36, 0.42, 1)
+theme_override_font_sizes/font_size = 21
+text = "Watch a short ad for +120 Coins & +5 Pearls (3/3 left today)"
+autowrap_mode = 3
+
+[node name="WatchAdBonusButton" type="Button" parent="ModalLayer/QuestsPopup/CenterContainer/Card/Margin/VBox/AdBonusPanel/AdBonusHBox"]
+custom_minimum_size = Vector2(214, 84)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 23
+text = "Watch Ad
+(3/3 left)"
+
+[node name="TabRow" type="HBoxContainer" parent="ModalLayer/QuestsPopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="DailyQuestsTabButton" type="Button" parent="ModalLayer/QuestsPopup/CenterContainer/Card/Margin/VBox/TabRow"]
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 25
+text = "Daily Quests (0/3)"
+
+[node name="MilestonesTabButton" type="Button" parent="ModalLayer/QuestsPopup/CenterContainer/Card/Margin/VBox/TabRow"]
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 25
+text = "Milestones (0/8)"
+
+[node name="QuestsScroll" type="ScrollContainer" parent="ModalLayer/QuestsPopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+script = ExtResource("4_touch_scroll")
+
+[node name="QuestsList" type="VBoxContainer" parent="ModalLayer/QuestsPopup/CenterContainer/Card/Margin/VBox/QuestsScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="MerchantPopup" type="Control" parent="ModalLayer"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Backdrop" type="ColorRect" parent="ModalLayer/MerchantPopup"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.1, 0.17, 0.72)
+
+[node name="CenterContainer" type="CenterContainer" parent="ModalLayer/MerchantPopup"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="ModalLayer/MerchantPopup/CenterContainer"]
+custom_minimum_size = Vector2(900, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="ModalLayer/MerchantPopup/CenterContainer/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 28
+
+[node name="VBox" type="VBoxContainer" parent="ModalLayer/MerchantPopup/CenterContainer/Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="HeaderRow" type="HBoxContainer" parent="ModalLayer/MerchantPopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+
+[node name="TitleVBox" type="VBoxContainer" parent="ModalLayer/MerchantPopup/CenterContainer/Card/Margin/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="TitleLabel" type="Label" parent="ModalLayer/MerchantPopup/CenterContainer/Card/Margin/VBox/HeaderRow/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58, 0.34, 0.04, 1)
+theme_override_font_sizes/font_size = 38
+text = "★ Wandering Merchant Turtle"
+
+[node name="SubtitleLabel" type="Label" parent="ModalLayer/MerchantPopup/CenterContainer/Card/Margin/VBox/HeaderRow/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.42, 0.48, 1)
+theme_override_font_sizes/font_size = 21
+text = "Rare flash deals before I swim away (visits once every 30 min)!"
+
+[node name="CloseMerchantButton" type="Button" parent="ModalLayer/MerchantPopup/CenterContainer/Card/Margin/VBox/HeaderRow"]
+custom_minimum_size = Vector2(126, 68)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 25
+text = "Leave"
+
+[node name="OffersList" type="VBoxContainer" parent="ModalLayer/MerchantPopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="CharmPickerPopup" type="Control" parent="ModalLayer"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Backdrop" type="ColorRect" parent="ModalLayer/CharmPickerPopup"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.1, 0.17, 0.76)
+
+[node name="CenterContainer" type="CenterContainer" parent="ModalLayer/CharmPickerPopup"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="ModalLayer/CharmPickerPopup/CenterContainer"]
+custom_minimum_size = Vector2(920, 1280)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="ModalLayer/CharmPickerPopup/CenterContainer/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 28
+
+[node name="VBox" type="VBoxContainer" parent="ModalLayer/CharmPickerPopup/CenterContainer/Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="HeaderRow" type="HBoxContainer" parent="ModalLayer/CharmPickerPopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+
+[node name="TitleVBox" type="VBoxContainer" parent="ModalLayer/CharmPickerPopup/CenterContainer/Card/Margin/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="TitleLabel" type="Label" parent="ModalLayer/CharmPickerPopup/CenterContainer/Card/Margin/VBox/HeaderRow/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.20, 0.58, 1)
+theme_override_font_sizes/font_size = 38
+text = "Boss Reef Charms"
+
+[node name="SubtitleLabel" type="Label" parent="ModalLayer/CharmPickerPopup/CenterContainer/Card/Margin/VBox/HeaderRow/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.24, 0.42, 0.48, 1)
+theme_override_font_sizes/font_size = 21
+text = "Equip 1 Reef Charm per fish — charms are never lost if a fish falls!"
+
+[node name="CloseCharmPickerButton" type="Button" parent="ModalLayer/CharmPickerPopup/CenterContainer/Card/Margin/VBox/HeaderRow"]
+custom_minimum_size = Vector2(126, 68)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 25
+text = "Back"
+
+[node name="CharmScroll" type="ScrollContainer" parent="ModalLayer/CharmPickerPopup/CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+script = ExtResource("4_touch_scroll")
+
+[node name="CharmList" type="VBoxContainer" parent="ModalLayer/CharmPickerPopup/CenterContainer/Card/Margin/VBox/CharmScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12

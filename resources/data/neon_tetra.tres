@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FishSpecies" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/FishSpecies.gd" id="1_species"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fish/neon_tetra.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_species")
+id = "neon_tetra"
+display_name = "Neon Tetra"
+description = "A zippy iridescent jewel that loves darting in tight schools."
+rarity = "Uncommon"
+cost_coins = 120
+coins_per_minute = 0.45
+bubble_value = 9
+pearl_chance = 0.1
+bubble_interval = 7.0
+swim_speed = 175.0
+turn_rate = 6.2
+schooling_weight = 0.85
+preferred_depth_min = 0.24
+preferred_depth_max = 0.66
+base_scale = 0.82
+xp_to_juvenile = 50
+xp_to_adult = 135
+base_hp = 28
+base_atk = 11
+base_def = 2
+attack_cooldown = 0.85
+body_color = Color(0.24, 0.55, 0.82, 1)
+fin_color = Color(0.95, 0.25, 0.34, 0.94)
+accent_color = Color(0.24, 0.98, 1, 1)
+pattern_type = "neon_stripe"
+custom_texture = ExtResource("2_tex")

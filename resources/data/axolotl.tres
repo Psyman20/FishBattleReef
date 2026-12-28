@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FishSpecies" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/FishSpecies.gd" id="1_species"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fish/axolotl.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_species")
+id = "axolotl"
+display_name = "Crystal Axolotl"
+description = "A luminous opalescent axolotl whose crystal gills pulse an 8% Max HP healing wave to all allies every 2.4s."
+rarity = "Mythic"
+cost_coins = 38000000
+coins_per_minute = 6800.0
+bubble_value = 1050
+pearl_chance = 0.5
+bubble_interval = 9.6
+swim_speed = 108.0
+turn_rate = 4.1
+schooling_weight = 0.14
+preferred_depth_min = 0.22
+preferred_depth_max = 0.78
+base_scale = 1.28
+xp_to_juvenile = 640
+xp_to_adult = 1720
+base_hp = 820
+base_atk = 198
+base_def = 70
+attack_cooldown = 0.96
+body_color = Color(0.96, 0.78, 0.88, 1)
+fin_color = Color(0.96, 0.34, 0.62, 0.95)
+accent_color = Color(0.64, 0.96, 1.0, 1)
+pattern_type = "crystal_gill"
+custom_texture = ExtResource("2_tex")

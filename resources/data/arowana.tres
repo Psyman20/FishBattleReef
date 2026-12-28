@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FishSpecies" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/FishSpecies.gd" id="1_species"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fish/arowana.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_species")
+id = "arowana"
+display_name = "Celestial Golden Arowana"
+description = "The supreme golden dragon-fish that grants +25% ATK to all allies and deals 1.5x execution damage below 25% boss HP."
+rarity = "Mythic"
+cost_coins = 75000000
+coins_per_minute = 12000.0
+bubble_value = 1850
+pearl_chance = 0.54
+bubble_interval = 9.4
+swim_speed = 116.0
+turn_rate = 4.0
+schooling_weight = 0.12
+preferred_depth_min = 0.14
+preferred_depth_max = 0.62
+base_scale = 1.38
+xp_to_juvenile = 740
+xp_to_adult = 2000
+base_hp = 990
+base_atk = 240
+base_def = 84
+attack_cooldown = 0.92
+body_color = Color(1.0, 0.82, 0.28, 1)
+fin_color = Color(0.92, 0.26, 0.28, 0.96)
+accent_color = Color(0.32, 0.92, 0.78, 1)
+pattern_type = "golden_dragon"
+custom_texture = ExtResource("2_tex")

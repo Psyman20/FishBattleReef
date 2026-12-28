@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FishSpecies" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/FishSpecies.gd" id="1_species"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fish/moorish_idol.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_species")
+id = "moorish_idol"
+display_name = "Moorish Idol"
+description = "A sleek monochrome bannerfish whose swift strikes crack boss armor."
+rarity = "Rare"
+cost_coins = 72000
+coins_per_minute = 44.0
+bubble_value = 72
+pearl_chance = 0.26
+bubble_interval = 10.0
+swim_speed = 112.0
+turn_rate = 4.4
+schooling_weight = 0.35
+preferred_depth_min = 0.18
+preferred_depth_max = 0.68
+base_scale = 1.18
+xp_to_juvenile = 195
+xp_to_adult = 520
+base_hp = 212
+base_atk = 48
+base_def = 18
+attack_cooldown = 1.16
+body_color = Color(0.98, 0.97, 0.92, 1)
+fin_color = Color(0.98, 0.82, 0.24, 0.96)
+accent_color = Color(0.11, 0.12, 0.16, 0.98)
+pattern_type = "moorish_idol"
+custom_texture = ExtResource("2_tex")

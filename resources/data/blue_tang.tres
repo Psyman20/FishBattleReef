@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FishSpecies" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/FishSpecies.gd" id="1_species"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fish/blue_tang.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_species")
+id = "blue_tang"
+display_name = "Royal Blue Tang"
+description = "A vibrant cobalt cruiser with a flashing sunshine-yellow tail."
+rarity = "Uncommon"
+cost_coins = 750
+coins_per_minute = 1.5
+bubble_value = 18
+pearl_chance = 0.14
+bubble_interval = 8.5
+swim_speed = 152.0
+turn_rate = 5.4
+schooling_weight = 0.45
+preferred_depth_min = 0.16
+preferred_depth_max = 0.62
+base_scale = 1.08
+xp_to_juvenile = 75
+xp_to_adult = 200
+base_hp = 64
+base_atk = 16
+base_def = 5
+attack_cooldown = 1.0
+body_color = Color(0.14, 0.42, 0.92, 1)
+fin_color = Color(1, 0.86, 0.22, 0.98)
+accent_color = Color(0.08, 0.11, 0.18, 1)
+pattern_type = "tang_oval"
+custom_texture = ExtResource("2_tex")

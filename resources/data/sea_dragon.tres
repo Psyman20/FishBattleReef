@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FishSpecies" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/FishSpecies.gd" id="1_species"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fish/sea_dragon.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_species")
+id = "sea_dragon"
+display_name = "Celestial Sea Dragon"
+description = "A mythic leafy sea dragon that triggers a full-squad flurry on every Perfect Parry."
+rarity = "Mythic"
+cost_coins = 4800000
+coins_per_minute = 1280.0
+bubble_value = 210
+pearl_chance = 0.4
+bubble_interval = 10.0
+swim_speed = 108.0
+turn_rate = 3.8
+schooling_weight = 0.15
+preferred_depth_min = 0.18
+preferred_depth_max = 0.68
+base_scale = 1.36
+xp_to_juvenile = 430
+xp_to_adult = 1150
+base_hp = 470
+base_atk = 114
+base_def = 40
+attack_cooldown = 1.08
+body_color = Color(0.98, 0.78, 0.32, 1)
+fin_color = Color(0.46, 0.92, 0.98, 0.94)
+accent_color = Color(1.0, 0.97, 0.78, 1)
+pattern_type = "sea_dragon_leaf"
+custom_texture = ExtResource("2_tex")

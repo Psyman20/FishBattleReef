@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FishSpecies" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/FishSpecies.gd" id="1_species"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fish/sunfish.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_species")
+id = "sunfish"
+display_name = "Ocean Sunfish"
+description = "A gentle giant disc fortress that taunts bosses and shields allies from specials."
+rarity = "Epic"
+cost_coins = 1200000
+coins_per_minute = 410.0
+bubble_value = 144
+pearl_chance = 0.34
+bubble_interval = 10.0
+swim_speed = 68.0
+turn_rate = 2.6
+schooling_weight = 0.1
+preferred_depth_min = 0.24
+preferred_depth_max = 0.74
+base_scale = 1.38
+xp_to_juvenile = 335
+xp_to_adult = 890
+base_hp = 415
+base_atk = 68
+base_def = 34
+attack_cooldown = 1.36
+body_color = Color(0.68, 0.78, 0.88, 1)
+fin_color = Color(0.46, 0.58, 0.72, 0.96)
+accent_color = Color(0.95, 0.98, 1.0, 0.94)
+pattern_type = "sunfish_disc"
+custom_texture = ExtResource("2_tex")

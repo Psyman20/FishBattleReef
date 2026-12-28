@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FishSpecies" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/FishSpecies.gd" id="1_species"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fish/seahorse.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_species")
+id = "seahorse"
+display_name = "Coral Seahorse"
+description = "An upright curly-tailed guardian that wraps injured allies in bubble shields."
+rarity = "Uncommon"
+cost_coins = 16500
+coins_per_minute = 14.0
+bubble_value = 50
+pearl_chance = 0.24
+bubble_interval = 10.0
+swim_speed = 76.0
+turn_rate = 4.0
+schooling_weight = 0.25
+preferred_depth_min = 0.25
+preferred_depth_max = 0.75
+base_scale = 1.14
+xp_to_juvenile = 145
+xp_to_adult = 385
+base_hp = 165
+base_atk = 33
+base_def = 14
+attack_cooldown = 1.24
+body_color = Color(0.98, 0.56, 0.64, 1)
+fin_color = Color(0.62, 0.95, 0.96, 0.9)
+accent_color = Color(1.0, 0.88, 0.64, 1)
+pattern_type = "seahorse_curl"
+custom_texture = ExtResource("2_tex")

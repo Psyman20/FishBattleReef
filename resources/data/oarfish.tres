@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FishSpecies" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/FishSpecies.gd" id="1_species"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fish/oarfish.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_species")
+id = "oarfish"
+display_name = "Astral Oarfish"
+description = "A mythic starlight ribbon sovereign whose every 3rd strike rains a 2.2x Astral Meteor and heals all allies."
+rarity = "Mythic"
+cost_coins = 19500000
+coins_per_minute = 3950.0
+bubble_value = 620
+pearl_chance = 0.48
+bubble_interval = 9.8
+swim_speed = 110.0
+turn_rate = 3.9
+schooling_weight = 0.12
+preferred_depth_min = 0.18
+preferred_depth_max = 0.72
+base_scale = 1.38
+xp_to_juvenile = 560
+xp_to_adult = 1500
+base_hp = 680
+base_atk = 166
+base_def = 58
+attack_cooldown = 0.98
+body_color = Color(0.82, 0.90, 0.98, 1)
+fin_color = Color(0.96, 0.24, 0.30, 0.96)
+accent_color = Color(1.0, 0.92, 0.54, 1)
+pattern_type = "astral_ribbon"
+custom_texture = ExtResource("2_tex")

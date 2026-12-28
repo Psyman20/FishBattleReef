@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FishSpecies" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/FishSpecies.gd" id="1_species"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fish/mandarin_dragonet.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_species")
+id = "mandarin_dragonet"
+display_name = "Mandarin Dragonet"
+description = "A vivid bioluminescent jewel that surges with power during Sunset and Night."
+rarity = "Rare"
+cost_coins = 148000
+coins_per_minute = 78.0
+bubble_value = 86
+pearl_chance = 0.28
+bubble_interval = 10.0
+swim_speed = 118.0
+turn_rate = 4.8
+schooling_weight = 0.2
+preferred_depth_min = 0.32
+preferred_depth_max = 0.82
+base_scale = 1.12
+xp_to_juvenile = 225
+xp_to_adult = 600
+base_hp = 235
+base_atk = 56
+base_def = 19
+attack_cooldown = 1.12
+body_color = Color(0.14, 0.62, 0.98, 1)
+fin_color = Color(1.0, 0.52, 0.16, 0.96)
+accent_color = Color(0.24, 0.96, 0.78, 1)
+pattern_type = "mandarin_swirl"
+custom_texture = ExtResource("2_tex")

@@ -1,0 +1,127 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/TreasureChestPopup.gd" id="1_chest"]
+
+[node name="TreasureChestPopup" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+script = ExtResource("1_chest")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.11, 0.19, 0.74)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(880, 0)
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_top = 34
+theme_override_constants/margin_right = 44
+theme_override_constants/margin_bottom = 44
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/Card/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="TopRow" type="HBoxContainer" parent="CenterContainer/Card/MarginContainer/VBox"]
+layout_mode = 2
+
+[node name="DayBadge" type="Label" parent="CenterContainer/Card/MarginContainer/VBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.68, 0.44, 0.08, 1)
+theme_override_font_sizes/font_size = 24
+text = "DAILY REEF BOUNTY"
+
+[node name="CloseButton" type="Button" parent="CenterContainer/Card/MarginContainer/VBox/TopRow"]
+custom_minimum_size = Vector2(126, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Later"
+
+[node name="ChestArt" type="Control" parent="CenterContainer/Card/MarginContainer/VBox"]
+custom_minimum_size = Vector2(0, 185)
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/Card/MarginContainer/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.11, 0.29, 0.39, 1)
+theme_override_font_sizes/font_size = 46
+text = "Daily Treasure Chest!"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="CenterContainer/Card/MarginContainer/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.24, 0.39, 0.47, 1)
+theme_override_font_sizes/font_size = 27
+text = "Your sunken chest opened with today's glowing coins & pearls!"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="RewardPanel" type="PanelContainer" parent="CenterContainer/Card/MarginContainer/VBox"]
+layout_mode = 2
+
+[node name="RewardHBox" type="HBoxContainer" parent="CenterContainer/Card/MarginContainer/VBox/RewardPanel"]
+layout_mode = 2
+theme_override_constants/separation = 42
+alignment = 1
+
+[node name="CoinsValue" type="Label" parent="CenterContainer/Card/MarginContainer/VBox/RewardPanel/RewardHBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.48, 0.05, 1)
+theme_override_font_sizes/font_size = 42
+text = "+100 Coins"
+
+[node name="PearlsValue" type="Label" parent="CenterContainer/Card/MarginContainer/VBox/RewardPanel/RewardHBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.34, 0.72, 1)
+theme_override_font_sizes/font_size = 42
+text = "+3 Pearls"
+
+[node name="StatusLabel" type="Label" parent="CenterContainer/Card/MarginContainer/VBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.28, 0.22, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ButtonsVBox" type="VBoxContainer" parent="CenterContainer/Card/MarginContainer/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="DoubleAdButton" type="Button" parent="CenterContainer/Card/MarginContainer/VBox/ButtonsVBox"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.13, 0.02, 1)
+theme_override_font_sizes/font_size = 30
+text = "2x Treasure (+200 Coins, +6 Pearls)  [Ad]"
+
+[node name="CollectButton" type="Button" parent="CenterContainer/Card/MarginContainer/VBox/ButtonsVBox"]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.99, 0.96, 1)
+theme_override_font_sizes/font_size = 29
+text = "Collect 1x (+100 Coins, +3 Pearls)"

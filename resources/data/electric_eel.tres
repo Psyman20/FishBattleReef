@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FishSpecies" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/FishSpecies.gd" id="1_species"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fish/electric_eel.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_species")
+id = "electric_eel"
+display_name = "Voltaic Eel"
+description = "A crackling ribbon swimmer whose 3rd strike unleashes high-voltage Chain Shock."
+rarity = "Epic"
+cost_coins = 600000
+coins_per_minute = 235.0
+bubble_value = 122
+pearl_chance = 0.32
+bubble_interval = 10.0
+swim_speed = 132.0
+turn_rate = 5.0
+schooling_weight = 0.1
+preferred_depth_min = 0.3
+preferred_depth_max = 0.84
+base_scale = 1.24
+xp_to_juvenile = 295
+xp_to_adult = 785
+base_hp = 296
+base_atk = 74
+base_def = 24
+attack_cooldown = 1.08
+body_color = Color(0.18, 0.44, 0.72, 1)
+fin_color = Color(0.32, 0.94, 1.0, 0.96)
+accent_color = Color(1.0, 0.94, 0.42, 1)
+pattern_type = "electric_eel"
+custom_texture = ExtResource("2_tex")

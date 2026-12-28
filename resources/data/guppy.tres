@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FishSpecies" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/FishSpecies.gd" id="1_species"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fish/guppy.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_species")
+id = "guppy"
+display_name = "Sunset Guppy"
+description = "A cheerful starter swimmer with a shimmering fan tail."
+rarity = "Common"
+cost_coins = 30
+coins_per_minute = 0.2
+bubble_value = 5
+pearl_chance = 0.06
+bubble_interval = 8.5
+swim_speed = 115.0
+turn_rate = 4.2
+schooling_weight = 0.25
+preferred_depth_min = 0.18
+preferred_depth_max = 0.72
+base_scale = 1.0
+xp_to_juvenile = 40
+xp_to_adult = 110
+base_hp = 35
+base_atk = 7
+base_def = 2
+attack_cooldown = 1.25
+body_color = Color(1, 0.56, 0.34, 1)
+fin_color = Color(1, 0.84, 0.42, 0.92)
+accent_color = Color(1, 0.96, 0.86, 1)
+pattern_type = "fan_tail"
+custom_texture = ExtResource("2_tex")

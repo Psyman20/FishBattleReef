@@ -1,0 +1,134 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/ShinyTrainingPopup.gd" id="1_train"]
+
+[node name="ShinyTrainingPopup" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+script = ExtResource("1_train")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.09, 0.16, 0.78)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(920, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="CenterContainer/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 34
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 34
+theme_override_constants/margin_bottom = 34
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="HeaderRow" type="HBoxContainer" parent="CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TitleVBox" type="VBoxContainer" parent="CenterContainer/Card/Margin/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/Card/Margin/VBox/HeaderRow/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.74, 0.48, 0.04, 1)
+theme_override_font_sizes/font_size = 36
+text = "★ Rainbow Training Dojo"
+
+[node name="SubtitleLabel" type="Label" parent="CenterContainer/Card/Margin/VBox/HeaderRow/TitleVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.4, 0.49, 1)
+theme_override_font_sizes/font_size = 23
+text = "HP Training • Lv.0 → Lv.1 (+20% HP)"
+
+[node name="CloseButton" type="Button" parent="CenterContainer/Card/Margin/VBox/HeaderRow"]
+custom_minimum_size = Vector2(126, 66)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 25
+text = "Back"
+
+[node name="StatsRow" type="HBoxContainer" parent="CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="ScoreLabel" type="Label" parent="CenterContainer/Card/Margin/VBox/StatsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.11, 0.31, 0.4, 1)
+theme_override_font_sizes/font_size = 26
+text = "Goal: 0 / 10"
+
+[node name="LivesLabel" type="Label" parent="CenterContainer/Card/Margin/VBox/StatsRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.22, 0.24, 1)
+theme_override_font_sizes/font_size = 26
+text = "♥♥♥"
+horizontal_alignment = 1
+
+[node name="TimerLabel" type="Label" parent="CenterContainer/Card/Margin/VBox/StatsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.16, 0.42, 0.56, 1)
+theme_override_font_sizes/font_size = 26
+text = "15.0s"
+horizontal_alignment = 2
+
+[node name="ProgressBar" type="ProgressBar" parent="CenterContainer/Card/Margin/VBox"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+max_value = 10.0
+show_percentage = false
+
+[node name="ArenaFrame" type="PanelContainer" parent="CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+
+[node name="ArenaCanvas" type="Control" parent="CenterContainer/Card/Margin/VBox/ArenaFrame"]
+custom_minimum_size = Vector2(836, 610)
+layout_mode = 2
+clip_contents = true
+mouse_filter = 0
+
+[node name="InfoLabel" type="Label" parent="CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.16, 0.34, 0.43, 1)
+theme_override_font_sizes/font_size = 24
+text = "Tap glowing Heart Bubbles! Avoid spiky purple Urchins!"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ActionRow" type="HBoxContainer" parent="CenterContainer/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="PrimaryButton" type="Button" parent="CenterContainer/Card/Margin/VBox/ActionRow"]
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 30
+text = "Start Training!"

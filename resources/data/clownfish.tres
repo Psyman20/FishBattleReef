@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FishSpecies" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/FishSpecies.gd" id="1_species"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fish/clownfish.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_species")
+id = "clownfish"
+display_name = "Reef Clownfish"
+description = "A plucky anemone-loving swimmer with bold white reef stripes."
+rarity = "Uncommon"
+cost_coins = 320
+coins_per_minute = 0.85
+bubble_value = 14
+pearl_chance = 0.12
+bubble_interval = 8.0
+swim_speed = 132.0
+turn_rate = 5.0
+schooling_weight = 0.35
+preferred_depth_min = 0.34
+preferred_depth_max = 0.82
+base_scale = 0.98
+xp_to_juvenile = 60
+xp_to_adult = 165
+base_hp = 52
+base_atk = 13
+base_def = 4
+attack_cooldown = 1.1
+body_color = Color(0.98, 0.45, 0.14, 1)
+fin_color = Color(0.96, 0.38, 0.1, 0.96)
+accent_color = Color(0.99, 0.98, 0.95, 1)
+pattern_type = "clown_stripe"
+custom_texture = ExtResource("2_tex")

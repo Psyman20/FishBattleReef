@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FishSpecies" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/FishSpecies.gd" id="1_species"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fish/betta.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_species")
+id = "betta"
+display_name = "Imperial Crown Betta"
+description = "A regal veil-tailed betta whose shimmering fins grant +20% DEF and 15% Dodge to all allies."
+rarity = "Mythic"
+cost_coins = 9600000
+coins_per_minute = 2250.0
+bubble_value = 360
+pearl_chance = 0.44
+bubble_interval = 10.0
+swim_speed = 112.0
+turn_rate = 4.2
+schooling_weight = 0.14
+preferred_depth_min = 0.16
+preferred_depth_max = 0.66
+base_scale = 1.26
+xp_to_juvenile = 490
+xp_to_adult = 1310
+base_hp = 560
+base_atk = 138
+base_def = 48
+attack_cooldown = 1.02
+body_color = Color(0.84, 0.18, 0.34, 1)
+fin_color = Color(0.24, 0.46, 0.94, 0.94)
+accent_color = Color(1.0, 0.86, 0.36, 1)
+pattern_type = "royal_veil"
+custom_texture = ExtResource("2_tex")
