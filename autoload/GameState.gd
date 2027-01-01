@@ -43,6 +43,7 @@ const SHINY_REFUND_MULT: float = 3.0
 const MAX_SHINY_TRAIN_LEVEL: int = 3
 const DAILY_CLAM_PEARL_SOFT_CAP: int = 20
 const MAX_DAILY_BOSS_REFIGHTS: int = 2
+const RHYTHM_RANK_ORDER: Dictionary = {"C": 1, "B": 2, "A": 3, "S": 4}
 const MAX_DAILY_AD_BONUSES: int = 3
 const JELLYFISH_DRIFT_MIN_SECONDS: float = 300.0 # 5 minutes
 const JELLYFISH_DRIFT_MAX_SECONDS: float = 600.0 # 10 minutes
@@ -300,6 +301,7 @@ var discovered_fish_ids: Array[String] = []
 var discovered_shiny_fish_ids: Array[String] = []
 var discovered_fish_variants: Dictionary = {} # species_id -> Array[String] of discovered color_variant ids
 var defeated_boss_ids: Array[String] = []
+var boss_best_ranks: Dictionary = {} # boss_id -> "S" | "A" | "B" | "C"
 var unlocked_relic_ids: Array[String] = []
 var owned_charms: Dictionary = {} # charm_id -> int count
 var decor_custom_positions: Dictionary = {} # decor_id -> {"nx": float, "y_off": float}
@@ -319,7 +321,7 @@ var chest_last_claimed_date: String = ""
 var total_chests_opened: int = 0
 var clam_pearls_today: int = 0
 var clam_pearls_date: String = ""
-var boss_refights_today: int = 0
+var boss_refights_by_boss: Dictionary = {} # boss_id -> int refights completed today
 var boss_refights_date: String = ""
 var daily_quests_date: String = ""
 var daily_quests: Array[Dictionary] = []
@@ -691,7 +693,7 @@ var relic_catalog: Array[Dictionary] = [
 		"icon": "parry",
 		"nx": 0.50,
 		"ny": 0.50,
-		"description": "Widens Boss Parry windows by +0.35s and boosts Perfect Parry counter-damage to 10% Boss Max HP!",
+		"description": "Widens Boss Rhythm timing windows and boosts Rhythm Break counter-damage to 14% Boss Max HP!",
 	},
 	{
 		"id": "prismatic_luck",
@@ -970,7 +972,7 @@ func _build_default_decor_catalog() -> void:
 	var lighthouse := DecorItem.new()
 	lighthouse.id = LIGHTHOUSE_DECOR_ID
 	lighthouse.display_name = "Sea-Lantern Lighthouse"
-	lighthouse.description = "+25% coins • Sweeping ocean beacon • +0.20s Boss Parry!"
+	lighthouse.description = "+25% coins • Sweeping ocean beacon • Wider Boss Rhythm window!"
 	lighthouse.cost_coins = 18000
 	lighthouse.income_multiplier_bonus = 0.25
 	lighthouse.happiness_bonus = 0.12
@@ -1027,6 +1029,7 @@ func _init_new_reef() -> void:
 	discovered_fish_variants.clear()
 	discovered_fish_variants["guppy"] = ["classic"]
 	defeated_boss_ids.clear()
+	boss_best_ranks.clear()
 	unlocked_relic_ids.clear()
 	owned_charms.clear()
 	decor_custom_positions.clear()
@@ -1042,7 +1045,7 @@ func _init_new_reef() -> void:
 	total_chests_opened = 0
 	clam_pearls_today = 0
 	clam_pearls_date = ""
-	boss_refights_today = 0
+	boss_refights_by_boss.clear()
 	boss_refights_date = ""
 	daily_quests_date = ""
 	daily_quests.clear()
@@ -1925,8 +1928,8 @@ func get_species_role(species_id: String) -> Dictionary:
 		"manta_ray":
 			return {
 				"role_name": "Current Sweeper",
-				"short": "Tempo: +15% squad speed & +0.35s Parry",
-				"desc": "Boosts all allies' attack speed by +15% and widens the Boss Parry window by +0.35s.",
+				"short": "Tempo: +15% squad speed & wider Rhythm window",
+				"desc": "Boosts all allies' attack speed by +15% and widens Boss Rhythm timing windows.",
 			}
 		"electric_eel":
 			return {
@@ -1949,8 +1952,8 @@ func get_species_role(species_id: String) -> Dictionary:
 		"sea_dragon":
 			return {
 				"role_name": "Starlight Sovereign",
-				"short": "Apex: Perfect Parry triggers 1.5x squad flurry",
-				"desc": "Whenever you land a Perfect Parry, every living fish immediately strikes for 1.5x ATK!",
+				"short": "Apex: Rhythm Break triggers 1.5x squad flurry",
+				"desc": "Whenever you clear a Boss Rhythm Pattern, every living fish immediately strikes for 1.5x ATK!",
 			}
 		"betta":
 			return {
@@ -2337,11 +2340,11 @@ func get_squad_synergy_summary() -> Dictionary:
 	if int(counts.get("anglerfish", 0)) > 0:
 		badges.append("✓ Crit Aura (+20% 2x Crits)")
 	if int(counts.get("manta_ray", 0)) > 0:
-		badges.append("✓ Tempo (+15% Speed & +0.35s Parry)")
+		badges.append("✓ Tempo (+15% Speed & Rhythm Window)")
 	if int(counts.get("mandarin_dragonet", 0)) > 0 and night_glow >= 0.2:
 		badges.append("✓ Night Surge (Mandarin +35% ATK)")
 	if int(counts.get("sea_dragon", 0)) > 0:
-		badges.append("✓ Starlight Flurry (Parry -> 1.5x Squad Strike)")
+		badges.append("✓ Starlight Flurry (Rhythm Break -> 1.5x Strike)")
 	if int(counts.get("betta", 0)) > 0:
 		badges.append("✓ Imperial Veil (+20% Squad DEF & 15% Dodge)")
 	if int(counts.get("oarfish", 0)) > 0:
@@ -2407,7 +2410,7 @@ func _sync_boss_refight_day() -> void:
 	var today: String = _get_today_date_key()
 	if boss_refights_date != today:
 		boss_refights_date = today
-		boss_refights_today = 0
+		boss_refights_by_boss.clear()
 
 
 func is_boss_replay(boss_id: String) -> bool:
@@ -2415,19 +2418,22 @@ func is_boss_replay(boss_id: String) -> bool:
 	return defeated_boss_ids.has(boss_id) and boss_id != get_endless_boss_id()
 
 
-func get_boss_refights_remaining() -> int:
+func get_boss_refights_remaining(boss_id: String = "") -> int:
 	_sync_boss_refight_day()
-	return maxi(0, MAX_DAILY_BOSS_REFIGHTS - boss_refights_today)
+	if boss_id == "":
+		return MAX_DAILY_BOSS_REFIGHTS
+	var used: int = maxi(0, int(boss_refights_by_boss.get(boss_id, 0)))
+	return maxi(0, MAX_DAILY_BOSS_REFIGHTS - used)
 
 
 func can_start_boss_fight(boss_id: String) -> bool:
 	if is_boss_replay(boss_id):
-		return get_boss_refights_remaining() > 0
+		return get_boss_refights_remaining(boss_id) > 0
 	return true
 
 
-func record_boss_victory(reward_coins: int, reward_pearls: int, boss_id: String = "boss_crab") -> String:
-	## Records a boss win, consumes a daily refight charge on older boss replays, and returns any newly unlocked fish name.
+func record_boss_victory(reward_coins: int, reward_pearls: int, boss_id: String = "boss_crab", rhythm_grade: String = "") -> String:
+	## Records a boss win, best Rhythm Rank, consumes a daily per-boss refight charge on older boss replays, and returns any newly unlocked fish name.
 	bosses_defeated += 1
 	var endless_id: String = get_endless_boss_id()
 	if boss_id == "boss_leviathan":
@@ -2442,7 +2448,8 @@ func record_boss_victory(reward_coins: int, reward_pearls: int, boss_id: String 
 		unlocked_new = true
 	elif boss_id != endless_id:
 		_sync_boss_refight_day()
-		boss_refights_today += 1
+		boss_refights_by_boss[boss_id] = maxi(0, int(boss_refights_by_boss.get(boss_id, 0))) + 1
+	var improved_rank: bool = _update_boss_best_rank(boss_id, rhythm_grade)
 	last_boss_charm_drop = roll_boss_charm_drop(boss_id, unlocked_new)
 	add_squad_bond_xp(6)
 	add_quest_progress("win_boss", 1)
@@ -2451,7 +2458,7 @@ func record_boss_victory(reward_coins: int, reward_pearls: int, boss_id: String 
 	currency_changed.emit(coins, pearls)
 	if not last_boss_charm_drop.is_empty():
 		charm_dropped.emit(last_boss_charm_drop)
-	if unlocked_new:
+	if unlocked_new or improved_rank:
 		collection_updated.emit()
 
 	if unlocked_new:
@@ -2471,6 +2478,31 @@ func is_fish_discovered(species_id: String) -> bool:
 
 func is_boss_defeated(boss_id: String) -> bool:
 	return defeated_boss_ids.has(boss_id)
+
+
+func get_boss_best_rank(boss_id: String) -> String:
+	return str(boss_best_ranks.get(boss_id, ""))
+
+
+func get_boss_s_rank_count() -> int:
+	var count: int = 0
+	for k: Variant in boss_best_ranks.keys():
+		if str(boss_best_ranks[k]) == "S":
+			count += 1
+	return count
+
+
+func _update_boss_best_rank(boss_id: String, rhythm_grade: String) -> bool:
+	var g: String = rhythm_grade.to_upper()
+	if not RHYTHM_RANK_ORDER.has(g):
+		return false
+	var prev: String = str(boss_best_ranks.get(boss_id, ""))
+	var prev_score: int = int(RHYTHM_RANK_ORDER.get(prev, 0))
+	var new_score: int = int(RHYTHM_RANK_ORDER.get(g, 0))
+	if new_score > prev_score:
+		boss_best_ranks[boss_id] = g
+		return true
+	return false
 
 
 func get_discovered_fish_count() -> int:
@@ -2802,7 +2834,7 @@ func buy_decor(decor_id: String) -> bool:
 	elif item.id == BREEDING_NEST_DECOR_ID:
 		toast_requested.emit("Placed %s! Tap it to breed 2 fish for a 12h missing-color egg!" % item.display_name)
 	elif item.id == LIGHTHOUSE_DECOR_ID:
-		toast_requested.emit("Placed %s! (+25%% coins • +0.20s Boss Parry window!)" % item.display_name)
+		toast_requested.emit("Placed %s! (+25%% coins • Wider Boss Rhythm window!)" % item.display_name)
 	elif item.id == CRYSTAL_ARCH_DECOR_ID:
 		toast_requested.emit("Placed %s! (+30%% coins • +8%% Fish HP & ATK!)" % item.display_name)
 	elif item.id == TEMPLE_DECOR_ID:
@@ -3440,6 +3472,7 @@ func save_game() -> void:
 		"discovered_shiny_fish_ids": discovered_shiny_fish_ids,
 		"discovered_fish_variants": discovered_fish_variants,
 		"defeated_boss_ids": defeated_boss_ids,
+		"boss_best_ranks": boss_best_ranks,
 		"unlocked_relic_ids": unlocked_relic_ids,
 		"owned_charms": owned_charms,
 		"decor_custom_positions": decor_custom_positions,
@@ -3458,7 +3491,7 @@ func save_game() -> void:
 		"total_chests_opened": total_chests_opened,
 		"clam_pearls_today": clam_pearls_today,
 		"clam_pearls_date": clam_pearls_date,
-		"boss_refights_today": boss_refights_today,
+		"boss_refights_by_boss": boss_refights_by_boss,
 		"boss_refights_date": boss_refights_date,
 		"daily_quests_date": daily_quests_date,
 		"daily_quests": daily_quests,
@@ -3514,7 +3547,11 @@ func load_game() -> bool:
 	total_chests_opened = maxi(0, int(data.get("total_chests_opened", 0)))
 	clam_pearls_today = maxi(0, int(data.get("clam_pearls_today", 0)))
 	clam_pearls_date = str(data.get("clam_pearls_date", ""))
-	boss_refights_today = maxi(0, int(data.get("boss_refights_today", 0)))
+	boss_refights_by_boss.clear()
+	var saved_refights: Variant = data.get("boss_refights_by_boss", {})
+	if typeof(saved_refights) == TYPE_DICTIONARY:
+		for rk: Variant in (saved_refights as Dictionary).keys():
+			boss_refights_by_boss[str(rk)] = maxi(0, int((saved_refights as Dictionary)[rk]))
 	boss_refights_date = str(data.get("boss_refights_date", ""))
 	daily_quests_date = str(data.get("daily_quests_date", ""))
 	total_parries = maxi(0, int(data.get("total_parries", 0)))
@@ -3704,6 +3741,7 @@ func load_game() -> bool:
 		record_fish_variant_discovered(f_sid, f_var)
 
 	defeated_boss_ids.clear()
+	boss_best_ranks.clear()
 	var saved_bosses: Variant = data.get("defeated_boss_ids", [])
 	if saved_bosses is Array:
 		for b_id: Variant in saved_bosses:
@@ -3714,6 +3752,14 @@ func load_game() -> bool:
 		var bid: String = str(boss_catalog[i].get("id", ""))
 		if bid != "" and not defeated_boss_ids.has(bid):
 			defeated_boss_ids.append(bid)
+
+	boss_best_ranks.clear()
+	var saved_ranks: Variant = data.get("boss_best_ranks", {})
+	if saved_ranks is Dictionary:
+		for bk: Variant in (saved_ranks as Dictionary).keys():
+			var rg: String = str((saved_ranks as Dictionary)[bk]).to_upper()
+			if RHYTHM_RANK_ORDER.has(rg):
+				boss_best_ranks[str(bk)] = rg
 
 	_dirty = false
 	return true

@@ -313,7 +313,7 @@ visible = false
 custom_minimum_size = Vector2(0, 66)
 layout_mode = 2
 theme_override_font_sizes/font_size = 25
-text = "Reef Rush 0%  •  Tap Water: Rally Dodge"
+text = "Reef Rush 0%  •  Match Boss Rhythm!"
 
 [node name="ReefRushFillBar" type="ProgressBar" parent="HUD/SafeArea/MainVBox/BottomArea/ReefRushButton"]
 show_behind_parent = true

@@ -12,7 +12,6 @@ signal bubble_shielded(world_pos: Vector2)
 signal critical_hit(amount: int, world_pos: Vector2)
 signal thorns_reflected(amount: int, world_pos: Vector2)
 signal dodged(world_pos: Vector2)
-signal rally_dodged(world_pos: Vector2)
 signal petted(world_pos: Vector2, bond_xp_gained: int, leveled_up: bool, new_level: int, bonus_coins: int)
 signal combat_vfx_requested(kind: String, from_pos: Vector2, to_pos: Vector2, color: Color)
 
@@ -111,9 +110,6 @@ var _heal_pulse_alpha: float = 0.0
 var _bubble_shield_active: bool = false
 var _surge_buff_timer: float = 0.0
 var _charm_regen_timer: float = 2.0
-var _rally_target: Vector2 = Vector2.ZERO
-var _rally_timer: float = 0.0
-var _rally_evade_timer: float = 0.0
 var _rush_active: bool = false
 var _rush_center: Vector2 = Vector2.ZERO
 var _rush_phase_timer: float = 0.0
@@ -348,36 +344,10 @@ func apply_reef_surge(duration: float) -> void:
 	queue_redraw()
 
 
-func command_rally(target_pos: Vector2, duration: float = 2.1, spread_angle: float = 0.0, spread_radius: float = 38.0) -> void:
-	## Player tapped safe water during a boss fight: sprint into formation with a brief Evasive Dash window!
-	if _is_dead or _is_reviving or _rush_active:
-		return
-	var offset := Vector2(cos(spread_angle), sin(spread_angle)) * spread_radius
-	var clamped := Vector2(
-		clampf(target_pos.x + offset.x, swim_bounds.position.x + 28.0, swim_bounds.end.x - 28.0),
-		clampf(target_pos.y + offset.y, swim_bounds.position.y + 24.0, swim_bounds.end.y + 60.0)
-	)
-	_rally_target = clamped
-	_rally_timer = maxf(0.4, duration)
-	_rally_evade_timer = 0.65
-	var to_t: Vector2 = _rally_target - global_position
-	if to_t.length_squared() > 4.0:
-		_velocity = to_t.normalized() * maxf(species.swim_speed * 2.5, 340.0)
-		_facing_x = 1.0 if to_t.x >= 0.0 else -1.0
-	_happy_bounce = 0.65
-	_spawn_burst_bubble()
-
-
-func clear_rally() -> void:
-	_rally_timer = 0.0
-	_rally_evade_timer = 0.0
-
-
 func start_reef_rush(boss_center: Vector2, slot_index: int, total_fish: int) -> void:
 	## Enter the synchronized swirling Reef Rush Ultimate around the active boss!
 	if _is_dead or _is_reviving:
 		return
-	clear_rally()
 	_rush_active = true
 	_rush_center = boss_center
 	_rush_phase_timer = 0.0
@@ -414,10 +384,6 @@ func end_reef_rush() -> void:
 	_rush_active = false
 	_rush_impacted = false
 	_rush_phase_timer = 0.0
-
-
-func is_rallying() -> bool:
-	return _rally_timer > 0.0
 
 
 func is_in_reef_rush() -> bool:
@@ -744,11 +710,6 @@ func _process(delta: float) -> void:
 		var boss_center: Vector2 = active_boss.call("get_combat_center") if active_boss.has_method("get_combat_center") else active_boss.global_position
 		var is_floor: bool = bool(active_boss.call("is_floor_boss")) if active_boss.has_method("is_floor_boss") else true
 
-		if _rally_timer > 0.0:
-			_rally_timer = maxf(0.0, _rally_timer - delta)
-		if _rally_evade_timer > 0.0:
-			_rally_evade_timer = maxf(0.0, _rally_evade_timer - delta)
-
 		if _rush_active:
 			_rush_phase_timer += delta
 			if not _rush_impacted:
@@ -780,50 +741,34 @@ func _process(delta: float) -> void:
 			queue_redraw()
 			return
 
-		if _rally_timer > 0.0:
-			# Active Rally Dodge: sprint rapidly to the player's safe Rally Beacon and hold formation!
-			var to_rally: Vector2 = _rally_target - global_position
-			var dist_rally: float = to_rally.length()
-			if dist_rally > 48.0:
-				desired_dir = to_rally.normalized()
-				target_speed = maxf(species.swim_speed * 2.45, 325.0)
-				turn_mult = 2.65
-				is_small_food_burst = true
-			else:
-				var orbit_dir := Vector2(-to_rally.y, to_rally.x).normalized()
-				desired_dir = (orbit_dir * 0.65 + (boss_center - global_position).normalized() * 0.35).normalized()
-				target_speed = species.swim_speed * 0.72
-				turn_mult = 1.8
+		var slot_pos: Vector2 = _get_boss_attack_slot(boss_center, is_floor)
+		var to_slot: Vector2 = slot_pos - global_position
+		var dist_to_boss: float = global_position.distance_to(boss_center)
+
+		if to_slot.length() > 18.0:
+			desired_dir = to_slot.normalized()
+			target_speed = species.swim_speed * 1.42
 		else:
-			var slot_pos: Vector2 = _get_boss_attack_slot(boss_center, is_floor)
-			var to_slot: Vector2 = slot_pos - global_position
-			var dist_to_boss: float = global_position.distance_to(boss_center)
+			# Circle slightly around strike slot while facing boss
+			desired_dir = (boss_center - global_position).normalized() * 0.35
+			target_speed = species.swim_speed * 0.55
 
-			if to_slot.length() > 18.0:
-				desired_dir = to_slot.normalized()
-				target_speed = species.swim_speed * 1.42
-			else:
-				# Circle slightly around strike slot while facing boss
-				desired_dir = (boss_center - global_position).normalized() * 0.35
-				target_speed = species.swim_speed * 0.55
-
-			_attack_timer -= delta
-			if dist_to_boss <= BOSS_STRIKE_RANGE and _attack_timer <= 0.0:
-				_attack_boss(active_boss, boss_center, peers)
-				var cd_mult: float = 1.0
-				if species.id == "guppy" and _frenzy_active:
-					cd_mult *= 0.85
-				if species.id == "mandarin_dragonet" and GameState.night_glow >= 0.2:
-					cd_mult *= 0.80
-				if quirk_id == "night_owl" and GameState.night_glow >= 0.2:
-					cd_mult *= 0.85
-				if _count_living_species("manta_ray", peers) >= 1:
-					cd_mult *= 0.85
-				if _surge_buff_timer > 0.0:
-					cd_mult *= 0.74
-				_attack_timer = attack_cooldown * cd_mult * randf_range(0.9, 1.12)
+		_attack_timer -= delta
+		if dist_to_boss <= BOSS_STRIKE_RANGE and _attack_timer <= 0.0:
+			_attack_boss(active_boss, boss_center, peers)
+			var cd_mult: float = 1.0
+			if species.id == "guppy" and _frenzy_active:
+				cd_mult *= 0.85
+			if species.id == "mandarin_dragonet" and GameState.night_glow >= 0.2:
+				cd_mult *= 0.80
+			if quirk_id == "night_owl" and GameState.night_glow >= 0.2:
+				cd_mult *= 0.85
+			if _count_living_species("manta_ray", peers) >= 1:
+				cd_mult *= 0.85
+			if _surge_buff_timer > 0.0:
+				cd_mult *= 0.74
+			_attack_timer = attack_cooldown * cd_mult * randf_range(0.9, 1.12)
 	elif chasing_food != null:
-		clear_rally()
 		end_reef_rush()
 		_frenzy_active = false
 		_bubble_shield_active = false
@@ -856,7 +801,6 @@ func _process(delta: float) -> void:
 				var yield_mult: float = 0.92 if _has_growing_fish_in_tank(peers) else 1.18
 				target_speed = species.swim_speed * yield_mult
 	else:
-		clear_rally()
 		end_reef_rush()
 		_frenzy_active = false
 		_bubble_shield_active = false
@@ -976,7 +920,6 @@ func _has_active_overlays() -> bool:
 		or _growth_ring_alpha > 0.01 \
 		or _heal_pulse_alpha > 0.01 \
 		or _pet_heart_alpha > 0.01 \
-		or _rally_evade_timer > 0.0 \
 		or _rush_active \
 		or _in_combat \
 		or _bubble_shield_active \
@@ -2063,15 +2006,6 @@ func _attack_boss(boss: Node2D, boss_center: Vector2, peers: Array[Node] = []) -
 func take_boss_damage(raw_atk: int, from_pos: Vector2) -> void:
 	if _is_dead or _is_reviving or _rush_active:
 		return
-	# Active Rally Dodge Evasive Dash i-frame window!
-	if _rally_evade_timer > 0.0:
-		var ev_r: Vector2 = (global_position - from_pos).normalized()
-		if ev_r.length_squared() < 0.01:
-			ev_r = Vector2(0.0, -1.0)
-		_velocity = ev_r * 310.0
-		_happy_bounce = 0.75
-		rally_dodged.emit(global_position + Vector2(0.0, -30.0))
-		return
 	# Imperial Crown Betta Aura: +15% Squad Dodge & +20% Squad DEF!
 	var has_betta_aura: bool = _count_living_species("betta") >= 1
 	var dodge_chance: float = _cached_charm_dodge + _cached_quirk_dodge + (0.15 if has_betta_aura else 0.0)
@@ -2437,12 +2371,6 @@ func _draw() -> void:
 		var sg_r: float = (36.0 + sin(_breath_phase * 5.2) * 3.5) * s
 		draw_arc(Vector2.ZERO, sg_r, 0.0, TAU, 28, Color(1.0, 0.78, 0.22, 0.88), 3.4, true)
 		draw_arc(Vector2.ZERO, sg_r + 6.0 * s, _swim_phase * 0.5, _swim_phase * 0.5 + PI * 1.2, 20, Color(1.0, 0.52, 0.18, 0.72), 2.4, true)
-
-	# Active Rally Dodge evasive aqua ring
-	if _rally_evade_timer > 0.0 and not _is_dead and not _is_reviving:
-		var rd_r: float = (34.0 + (0.65 - _rally_evade_timer) * 26.0) * s
-		var rd_a: float = clampf(_rally_evade_timer / 0.65, 0.0, 1.0)
-		draw_arc(Vector2.ZERO, rd_r, 0.0, TAU, 28, Color(0.32, 0.98, 1.0, 0.92 * rd_a), 3.8, true)
 
 	# Synchronized Reef Rush blazing golden-aqua vortex aura
 	if _rush_active and not _is_dead and not _is_reviving:

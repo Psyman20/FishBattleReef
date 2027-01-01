@@ -1,0 +1,16 @@
+# Startup Profile for R8 DEX Layout Optimization (AGP 9.0)
+# Keeps cold-start launcher, Godot runtime bridge, and AdMob plugin initialization
+# contiguously packed in primary classes.dex to minimize page faults on launch.
+Lcom/godot/game/GodotApp;
+Lcom/godot/game/FishReefAdMobPlugin;
+Lorg/godotengine/godot/GodotActivity;
+Lorg/godotengine/godot/GodotFragment;
+Lorg/godotengine/godot/Godot;
+Lorg/godotengine/godot/GodotLib;
+Lorg/godotengine/godot/GodotIO;
+Lorg/godotengine/godot/GodotHost;
+Lorg/godotengine/godot/GodotRenderView;
+Lorg/godotengine/godot/GodotVulkanRenderView;
+Lorg/godotengine/godot/gl/GodotGLRenderView;
+Lorg/godotengine/godot/plugin/GodotPlugin;
+Lorg/godotengine/godot/plugin/GodotPluginRegistry;

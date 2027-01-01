@@ -394,6 +394,59 @@ func play_ally_heal() -> void:
 	_play_clip("ally_heal", -9.0, 0.05, 0.18)
 
 
+const RHYTHM_SCALE_PITCHES: Array[float] = [1.0, 1.1225, 1.2599, 1.4983, 1.6818, 2.0, 2.2449, 2.5198]
+
+
+func play_rhythm_beat_cue(step_idx: int = 0) -> void:
+	var pitch: float = 1.14 if (step_idx % 2 == 0) else 0.96
+	_play_clip_pitched("rhythm_tick", -10.5, pitch, 0.04)
+
+
+func play_rhythm_hit(is_perfect: bool, combo_idx: int = 0, is_swipe: bool = false) -> void:
+	var scale_p: float = RHYTHM_SCALE_PITCHES[clampi(combo_idx, 0, RHYTHM_SCALE_PITCHES.size() - 1)]
+	if is_swipe:
+		_play_clip_pitched("rhythm_swipe", -3.0 if is_perfect else -5.0, scale_p, 0.03)
+	else:
+		_play_clip_pitched("rhythm_hit", -2.5 if is_perfect else -5.0, scale_p, 0.03)
+	if is_perfect:
+		_play_clip_pitched("rhythm_shimmer", -8.0, scale_p, 0.03)
+		play_haptic_medium()
+	else:
+		play_haptic_light()
+
+
+func play_rhythm_miss() -> void:
+	_play_clip("rhythm_miss", -2.0, 0.02, 0.08)
+	play_haptic_heavy()
+
+
+func play_rhythm_break(all_perfect: bool = false) -> void:
+	_play_clip("rhythm_break", -1.5 if all_perfect else -2.5, 0.0, 0.15)
+	if all_perfect:
+		play_haptic_celebrate()
+	else:
+		play_haptic_heavy()
+
+
+func _play_clip_pitched(clip_name: String, volume_db: float, pitch_scale_val: float, min_gap_sec: float = 0.03) -> void:
+	if not sound_enabled:
+		return
+	var stream: AudioStreamWAV = _clips.get(clip_name, null) as AudioStreamWAV
+	if stream == null or _players.is_empty():
+		return
+	var now_msec: int = Time.get_ticks_msec()
+	var prev_msec: int = int(_last_played_msec.get(clip_name, -99999))
+	if float(now_msec - prev_msec) / 1000.0 < min_gap_sec:
+		return
+	_last_played_msec[clip_name] = now_msec
+	var player: AudioStreamPlayer = _players[_next_player_idx]
+	_next_player_idx = (_next_player_idx + 1) % _players.size()
+	player.stream = stream
+	player.volume_db = volume_db
+	player.pitch_scale = clampf(pitch_scale_val, 0.5, 3.0)
+	player.play()
+
+
 func _play_clip(clip_name: String, volume_db: float = -6.0, pitch_jitter: float = 0.04, min_gap_sec: float = 0.03) -> void:
 	if not sound_enabled:
 		return
@@ -447,6 +500,15 @@ func _generate_all_clips() -> void:
 	_clips["parry_success"] = _make_chime_arpeggio([880.0, 1318.5, 1760.0], 0.035, 0.28, 0.48)
 	_clips["stun_hit"] = _make_sweep(0.14, 720.0, 320.0, 0.44, 0.005, 16.0)
 	_clips["ally_heal"] = _make_chime_arpeggio([659.25, 880.0], 0.05, 0.18, 0.3)
+	_clips["rhythm_tick"] = _make_percussive_hit(0.055, 680.0, 320.0, 0.36, 0.12)
+	_clips["rhythm_hit"] = _make_chime_arpeggio([523.25, 1046.5], 0.012, 0.19, 0.44)
+	_clips["rhythm_swipe"] = _make_sequence([
+		{"f0": 380.0, "f1": 960.0, "dur": 0.055, "amp": 0.34, "wave": "sine"},
+		{"f0": 523.25, "f1": 783.99, "dur": 0.14, "amp": 0.42, "wave": "sine"},
+	], 0.0)
+	_clips["rhythm_shimmer"] = _make_chime_arpeggio([1046.5, 1568.0], 0.02, 0.16, 0.30)
+	_clips["rhythm_miss"] = _make_rhythm_miss()
+	_clips["rhythm_break"] = _make_chime_arpeggio([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.032, 0.34, 0.48)
 
 
 func _samples_to_wav(samples: PackedFloat32Array) -> AudioStreamWAV:
@@ -975,6 +1037,30 @@ func _make_sequence(notes: Array[Dictionary], gap_sec: float) -> AudioStreamWAV:
 			var env: float = minf(1.0, t / 0.005) * exp(-t * 18.0)
 			buf[idx] += sin(phase) * amp * env
 		cursor += dur + gap_sec
+	return _samples_to_wav(buf)
+
+
+func _make_rhythm_miss() -> AudioStreamWAV:
+	## Heavy low-end bass crunch + dissonant tritone snap when missing a boss rhythm beat.
+	var duration: float = 0.28
+	var n: int = maxi(1, int(duration * float(SAMPLE_RATE)))
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	var ph1: float = 0.0
+	var ph2: float = 0.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4099
+	for i: int in range(n):
+		var t: float = float(i) / float(SAMPLE_RATE)
+		var p: float = float(i) / float(maxi(1, n - 1))
+		var f1: float = lerpf(168.0, 56.0, p)
+		var f2: float = lerpf(238.0, 78.0, p)
+		ph1 += TAU * f1 / float(SAMPLE_RATE)
+		ph2 += TAU * f2 / float(SAMPLE_RATE)
+		var env: float = minf(1.0, t / 0.006) * exp(-t * 9.5)
+		var buzz: float = clampf(sin(ph1) * 1.65, -0.85, 0.85) * 0.52 + clampf(sin(ph2) * 1.4, -0.75, 0.75) * 0.28
+		var grit: float = rng.randf_range(-1.0, 1.0) * 0.22 * exp(-t * 24.0)
+		buf[i] = (buzz + grit) * env * 0.88
 	return _samples_to_wav(buf)
 
 

@@ -22,6 +22,7 @@ config/icon="res://icon_512.png"
 GameState="*res://autoload/GameState.gd"
 AdManager="*res://autoload/AdManager.gd"
 AudioManager="*res://autoload/AudioManager.gd"
+UpdateManager="*res://autoload/UpdateManager.gd"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [display]

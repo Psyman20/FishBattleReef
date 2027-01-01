@@ -7,21 +7,19 @@ signal defeated(world_pos: Vector2, reward_coins: int, reward_pearls: int, boss_
 signal retreated()
 signal telegraph_started(special_name: String)
 signal telegraph_ended()
+signal rhythm_phase_requested(boss_style: String, special_name: String, is_enraged: bool, window_bonus: float)
+signal rhythm_punish_hit(origin: Vector2, damage: int, hit_count: int)
 signal parried(counter_damage: int, world_pos: Vector2)
-signal special_unleashed(special_name: String, world_pos: Vector2)
 signal aoe_cleave_hit(origin: Vector2, radius: float, hit_count: int)
 signal enraged(world_pos: Vector2)
 signal stunned(world_pos: Vector2)
 signal venom_ticked(amount: int, world_pos: Vector2)
 signal armor_broken(world_pos: Vector2)
-signal hazard_spawn_requested(kind: String, start_pos: Vector2, init_vel: Vector2, dmg: int, target_fish: Node2D, deflect_dmg: int)
 
 const STRIKE_RANGE: float = 275.0
 const AOE_CLEAVE_RADIUS: float = 195.0
 const ENRAGED_AOE_CLEAVE_RADIUS: float = 235.0
 const SPECIAL_AOE_RADIUS: float = 275.0
-const PARRY_TAP_RADIUS: float = 152.0
-const TELEGRAPH_DURATION: float = 1.45
 const CREATURE_SWIM_SHADER: Shader = preload("res://resources/shaders/creature_swim.gdshader")
 const VFX_CLAW_SLASH: Texture2D = preload("res://assets/sprites/vfx/vfx_claw_slash.png")
 const VFX_SHOCKWAVE: Texture2D = preload("res://assets/sprites/vfx/vfx_shockwave_ring.png")
@@ -68,9 +66,8 @@ var _attack_side: float = 1.0
 var _retreat_delay: float = 0.0
 var _stun_timer: float = 0.0
 var _stun_immunity: float = 0.0
-var _attacks_until_special: int = 2
-var _telegraph_time_left: float = 0.0
-var _current_telegraph_duration: float = TELEGRAPH_DURATION
+var _attacks_until_special: int = 1
+var _rhythm_phase_active: bool = false
 var _telegraph_special_name: String = ""
 var _venom_dps: int = 0
 var _venom_duration: float = 0.0
@@ -129,9 +126,8 @@ func configure(config: Dictionary, floor_y: float, left_x: float, right_x: float
 	_attack_timer = attack_interval * 0.50
 	_stun_timer = 0.0
 	_stun_immunity = 0.0
-	_attacks_until_special = 2
-	_telegraph_time_left = 0.0
-	_current_telegraph_duration = TELEGRAPH_DURATION
+	_attacks_until_special = 1
+	_rhythm_phase_active = false
 	_telegraph_special_name = _get_special_attack_name()
 	_venom_dps = 0
 	_venom_duration = 0.0
@@ -259,40 +255,155 @@ func _get_special_attack_name() -> String:
 
 
 func is_telegraphing() -> bool:
-	return is_alive() and _telegraph_time_left > 0.0
+	return is_alive() and _rhythm_phase_active
 
 
-func contains_parry_point(world_pos: Vector2) -> bool:
-	if not is_telegraphing():
-		return false
-	return get_combat_center().distance_to(world_pos) <= PARRY_TAP_RADIUS
+func is_rhythm_phase_active() -> bool:
+	return is_alive() and _rhythm_phase_active
 
 
-func try_parry(world_pos: Vector2) -> bool:
-	if not contains_parry_point(world_pos):
-		return false
-	_telegraph_time_left = 0.0
+func on_rhythm_beat_hit(is_perfect: bool, streak: int) -> int:
+	## Called whenever the player matches a tap/swipe beat in this boss's rhythm pattern.
+	if not is_alive():
+		return 0
+	_hit_flash = 0.90 if is_perfect else 0.55
+	_recoil_squash = maxf(_recoil_squash, 0.18 if is_perfect else 0.11)
+	_recoil_offset += Vector2(randf_range(-12.0, 12.0), -14.0 if is_perfect else -8.0)
+	if _recoil_offset.length() > 34.0:
+		_recoil_offset = _recoil_offset.normalized() * 34.0
+	var streak_bonus: float = 1.0 + minf(0.45, float(maxi(0, streak - 1)) * 0.06)
+	var pct: float = (0.020 if is_perfect else 0.011) * streak_bonus
+	var chip_dmg: int = maxi(8 if is_perfect else 4, int(round(float(max_hp) * pct)))
+	return take_raw_damage(chip_dmg)
+
+
+func on_rhythm_beat_missed() -> void:
+	## Heavy punishment when the player misses a beat or swipes the wrong way:
+	## Boss immediately lashes out with its signature VFX and deals heavy AoE damage to the squad!
+	if not is_alive():
+		return
+	var living_fish: Array[Node2D] = _get_living_fish()
+	if living_fish.is_empty():
+		return
+	_attack_anim = 1.0
+	var center: Vector2 = get_combat_center()
+	var ward_mult: float = 0.70 if _squad_has_fortress_ward(living_fish) else 1.0
+	var punish_dmg: int = maxi(8, int(round(float(_get_effective_atk()) * 1.65 * ward_mult)))
+
+	_aoe_wave_progress = 1.0
+	_aoe_wave_radius = SPECIAL_AOE_RADIUS * 1.25
+	_aoe_wave_is_special = true
+	_spawn_signature_rhythm_punish_vfx(center, living_fish)
+
+	var hit_count: int = 0
+	for fish: Node2D in living_fish:
+		if not is_instance_valid(fish):
+			continue
+		if fish.has_method("take_boss_damage"):
+			fish.call("take_boss_damage", punish_dmg, center)
+			hit_count += 1
+	rhythm_punish_hit.emit(center, punish_dmg, hit_count)
+
+
+func on_rhythm_pattern_finished(perfect_count: int, great_count: int, miss_count: int, total_beats: int) -> Dictionary:
+	## Resolves the end of a Boss Rhythm Phase:
+	## 0 misses = Full Rhythm Break (heavy stun + huge counter damage + shatters shield!).
+	_rhythm_phase_active = false
 	telegraph_ended.emit()
-	_stun_timer = 1.6
-	_stun_immunity = 3.2
-	_attacks_until_special = 3
+	_attacks_until_special = 1 if _enraged else 2
 	_attack_timer = _get_effective_attack_interval()
-	_hit_flash = 1.0
-	_recoil_offset = Vector2(0.0, -18.0)
-	_recoil_squash = 0.24
-	_windup_timer = 0.0
-	_crystal_shield_hp = 0 # Perfect Parry shatters Nautilus Crystal Shield immediately!
 
-	var counter_pct: float = 0.10 if GameState.has_relic("golden_parry") else 0.06
-	var counter_min: int = 24 if GameState.has_relic("golden_parry") else 18
-	var counter_dmg: int = maxi(counter_min, int(round(float(max_hp) * counter_pct)))
-	current_hp = maxi(0, current_hp - counter_dmg)
-	hp_changed.emit(current_hp, max_hp)
-	_check_enrage()
-	parried.emit(counter_dmg, get_combat_center())
-	if current_hp <= 0:
-		_die()
-	return true
+	if not is_alive():
+		return {"result": "dead", "damage": 0}
+
+	var matched: int = perfect_count + great_count
+	var all_perfect: bool = (miss_count == 0 and perfect_count >= total_beats and total_beats > 0)
+	if miss_count == 0 and matched > 0:
+		_stun_timer = 2.5 if all_perfect else 2.0
+		_stun_immunity = 3.4
+		_hit_flash = 1.0
+		_recoil_offset = Vector2(0.0, -24.0)
+		_recoil_squash = 0.28
+		_windup_timer = 0.0
+		_crystal_shield_hp = 0
+		var base_pct: float = 0.14 if GameState.has_relic("golden_parry") else 0.10
+		if all_perfect:
+			base_pct *= 1.32
+		var counter_min: int = 34 if GameState.has_relic("golden_parry") else 24
+		var counter_dmg: int = maxi(counter_min, int(round(float(max_hp) * base_pct)))
+		current_hp = maxi(0, current_hp - counter_dmg)
+		hp_changed.emit(current_hp, max_hp)
+		_check_enrage()
+		parried.emit(counter_dmg, get_combat_center())
+		if current_hp <= 0:
+			_die()
+		return {"result": "all_perfect" if all_perfect else "full_clear", "damage": counter_dmg}
+	elif matched >= int(ceil(float(maxi(1, total_beats)) * 0.5)):
+		_stun_timer = 0.85
+		_hit_flash = 0.75
+		_recoil_squash = 0.16
+		var partial_dmg: int = maxi(10, int(round(float(max_hp) * 0.04)))
+		var dealt: int = take_raw_damage(partial_dmg)
+		return {"result": "partial", "damage": dealt}
+	else:
+		# Failed most of the pattern: boss gets a brief intimidating surge!
+		_attack_timer = _get_effective_attack_interval() * 0.55
+		return {"result": "failed", "damage": 0}
+
+
+func _spawn_signature_rhythm_punish_vfx(center: Vector2, living_fish: Array[Node2D]) -> void:
+	match boss_style:
+		"crab":
+			_attack_vfx.append({"kind": "sand_wave", "time": 0.70, "dur": 0.70, "origin": global_position})
+		"shark":
+			var d_dir: float = 1.0 if global_position.x < (_left_bound + _right_bound) * 0.5 else -1.0
+			_facing_x = d_dir
+			_dash_timer = 0.36
+			_dash_vel = Vector2(d_dir * 860.0, 0.0)
+			_attack_vfx.append({"kind": "dash_streak", "time": 0.58, "dur": 0.58, "dir": d_dir, "color": Color(1.0, 0.28, 0.24, 1.0)})
+		"squid":
+			_attack_vfx.append({"kind": "toxic_cloud", "time": 0.65, "dur": 0.65, "color": Color(0.46, 0.14, 0.74, 1.0)})
+		"spearfish", "frost_narwhal":
+			var s_dir: float = 1.0 if global_position.x < (_left_bound + _right_bound) * 0.5 else -1.0
+			_facing_x = s_dir
+			_dash_timer = 0.34
+			_dash_vel = Vector2(s_dir * 960.0, 0.0)
+			_attack_vfx.append({"kind": "spear_beam", "time": 0.60, "dur": 0.60, "dir": s_dir})
+		"kraken", "abyssal_hydra":
+			var cols: Array[float] = [lerpf(_left_bound, _right_bound, 0.22), lerpf(_left_bound, _right_bound, 0.50), lerpf(_left_bound, _right_bound, 0.78)]
+			_attack_vfx.append({"kind": "kraken_pillars", "time": 0.78, "dur": 0.78, "xs": cols})
+		"moray":
+			_attack_vfx.append({"kind": "toxic_cloud", "time": 0.72, "dur": 0.72, "color": Color(0.24, 0.92, 0.36, 1.0)})
+		"hammerhead":
+			var h_dir: float = 1.0 if global_position.x < (_left_bound + _right_bound) * 0.5 else -1.0
+			_facing_x = h_dir
+			_dash_timer = 0.36
+			_dash_vel = Vector2(h_dir * 820.0, 0.0)
+			_attack_vfx.append({"kind": "dash_streak", "time": 0.60, "dur": 0.60, "dir": h_dir, "color": Color(0.46, 0.88, 1.0, 1.0)})
+		"jellyfish":
+			_spawn_chain_lightning_vfx(center, living_fish)
+		"magma_lobster":
+			_attack_vfx.append({"kind": "sand_wave", "time": 0.72, "dur": 0.72, "origin": global_position, "color": Color(1.0, 0.44, 0.12, 1.0)})
+		"orca":
+			var o_dir: float = 1.0 if global_position.x < (_left_bound + _right_bound) * 0.5 else -1.0
+			_facing_x = o_dir
+			_attack_vfx.append({"kind": "tidal_wave", "time": 0.78, "dur": 0.78, "dir": o_dir})
+		"nautilus":
+			_crystal_shield_max = maxi(40, int(round(float(max_hp) * 0.12)))
+			_crystal_shield_hp = maxi(_crystal_shield_hp, _crystal_shield_max)
+			_attack_vfx.append({"kind": "prism_nova", "time": 0.76, "dur": 0.76})
+		"sawshark":
+			var target_f: Node2D = living_fish[0]
+			_attack_vfx.append({"kind": "spear_slash", "time": 0.52, "dur": 0.52, "from": center, "target": target_f.global_position, "color": Color(0.30, 0.96, 0.92, 1.0), "is_saw": true})
+		"sea_turtle":
+			_attack_vfx.append({"kind": "sand_wave", "time": 0.78, "dur": 0.78, "origin": Vector2((_left_bound + _right_bound) * 0.5, _floor_y), "color": Color(0.86, 0.72, 0.34, 1.0)})
+		"phoenix_ray":
+			_attack_vfx.append({"kind": "prism_nova", "time": 0.76, "dur": 0.76, "color": Color(1.0, 0.62, 0.16, 1.0)})
+		"leviathan", "celestial_whale", "chronos_octopus", "primordial_sovereign":
+			_attack_vfx.append({"kind": "vortex", "time": 0.85, "dur": 0.85})
+			_spawn_chain_lightning_vfx(center, living_fish)
+		_:
+			_attack_vfx.append({"kind": "seismic_ring", "time": 0.62, "dur": 0.62, "target": center})
 
 
 func apply_rush_stagger(duration: float) -> void:
@@ -302,21 +413,18 @@ func apply_rush_stagger(duration: float) -> void:
 	_stun_timer = maxf(_stun_timer, duration)
 	_crystal_shield_hp = 0
 	_hit_flash = 1.0
-	if _telegraph_time_left > 0.0:
-		_telegraph_time_left = 0.0
+	if _rhythm_phase_active:
+		_rhythm_phase_active = false
 		telegraph_ended.emit()
 
 
 func apply_stun(duration: float) -> bool:
 	## Called by Royal Blue Tang's Tail Whip (respects stun immunity to avoid permastun).
-	if not is_alive() or _stun_immunity > 0.0:
+	if not is_alive() or _stun_immunity > 0.0 or _rhythm_phase_active:
 		return false
 	var eff_dur: float = duration * (0.75 if _enraged else 1.0)
 	_stun_timer = maxf(_stun_timer, eff_dur)
 	_stun_immunity = eff_dur + 3.2
-	if _telegraph_time_left > 0.0:
-		_telegraph_time_left = 0.0
-		telegraph_ended.emit()
 	stunned.emit(get_combat_center() + Vector2(0.0, -56.0))
 	return true
 
@@ -339,7 +447,7 @@ func apply_armor_break(duration: float) -> void:
 
 
 func apply_shock_delay(extra_sec: float) -> void:
-	if not is_alive() or _telegraph_time_left > 0.0:
+	if not is_alive() or _rhythm_phase_active:
 		return
 	_attack_timer = minf(attack_interval * 1.8, _attack_timer + extra_sec)
 	_hit_flash = maxf(_hit_flash, 0.85)
@@ -434,8 +542,8 @@ func flee_battle() -> void:
 	## Immediately ends combat when the player taps Flee Fight and swims/fades the boss away safely.
 	if _state == "dead" or _state == "fled":
 		return
-	if _telegraph_time_left > 0.0:
-		_telegraph_time_left = 0.0
+	if _rhythm_phase_active:
+		_rhythm_phase_active = false
 		telegraph_ended.emit()
 	_state = "fled"
 	remove_from_group("boss_enemies")
@@ -528,8 +636,8 @@ func _process(delta: float) -> void:
 func _process_fighting(delta: float) -> void:
 	var living_fish: Array[Node2D] = _get_living_fish()
 	if living_fish.is_empty():
-		if _telegraph_time_left > 0.0:
-			_telegraph_time_left = 0.0
+		if _rhythm_phase_active:
+			_rhythm_phase_active = false
 			telegraph_ended.emit()
 		_retreat_delay += delta
 		if _retreat_delay >= 0.9:
@@ -576,16 +684,13 @@ func _process_fighting(delta: float) -> void:
 			_attack_timer = _get_effective_attack_interval()
 		return
 
-	# Telegraphing special attack: hold steady & charge up while player can tap to Parry!
-	if _telegraph_time_left > 0.0:
-		_telegraph_time_left -= delta
-		_anim_phase += delta * 16.0
-		if _telegraph_time_left <= 0.0:
-			_telegraph_time_left = 0.0
-			telegraph_ended.emit()
-			_unleash_special_attack(living_fish)
-			_attacks_until_special = 2
-			_attack_timer = _get_effective_attack_interval()
+	# Active Rhythm Phase: boss hovers/charges ominously while the player matches its rhythmic pattern!
+	if _rhythm_phase_active:
+		_anim_phase += delta * 14.0
+		var arena_mid_x: float = (_left_bound + _right_bound) * 0.5
+		global_position.x = lerpf(global_position.x, arena_mid_x, clampf(delta * 2.4, 0.0, 1.0))
+		if movement_mode != "floor":
+			global_position.y = lerpf(global_position.y, _home_y + sin(_time * 4.5) * 18.0, clampf(delta * 2.8, 0.0, 1.0))
 		return
 
 	var target_fish: Node2D = _find_priority_target_fish(living_fish)
@@ -638,12 +743,12 @@ func _process_fighting(delta: float) -> void:
 		var dist: float = get_combat_center().distance_to(target_fish.global_position)
 		if dist <= STRIKE_RANGE:
 			if _attacks_until_special <= 0:
-				var extra_parry: float = (0.35 if _squad_has_manta(living_fish) else 0.0) \
-					+ (0.35 if GameState.has_relic("golden_parry") else 0.0) \
-					+ (0.20 if GameState.has_lighthouse() else 0.0)
-				_current_telegraph_duration = TELEGRAPH_DURATION + extra_parry
-				_telegraph_time_left = _current_telegraph_duration
+				var window_bonus: float = (0.045 if _squad_has_manta(living_fish) else 0.0) \
+					+ (0.045 if GameState.has_relic("golden_parry") else 0.0) \
+					+ (0.025 if GameState.has_lighthouse() else 0.0)
+				_rhythm_phase_active = true
 				telegraph_started.emit(_telegraph_special_name)
+				rhythm_phase_requested.emit(boss_style, _telegraph_special_name, _enraged, window_bonus)
 			else:
 				_attacks_until_special -= 1
 				_windup_target = target_fish
@@ -665,191 +770,6 @@ func _squad_has_fortress_ward(living_fish: Array[Node2D]) -> bool:
 		if f.has_method("has_fortress_ward") and bool(f.call("has_fortress_ward")):
 			return true
 	return false
-
-
-func _unleash_special_attack(living_fish: Array[Node2D]) -> void:
-	## Unique signature animated Special Ability per boss!
-	_attack_anim = 1.0
-	var center: Vector2 = get_combat_center()
-	var ward_mult: float = 0.70 if _squad_has_fortress_ward(living_fish) else 1.0
-	var base_special_atk: int = int(round(float(_get_effective_atk()) * 1.75 * ward_mult))
-	var hazard_dmg: int = maxi(4, int(round(float(_get_effective_atk()) * 1.25 * ward_mult)))
-
-	_aoe_wave_progress = 1.0
-	_aoe_wave_radius = SPECIAL_AOE_RADIUS
-	_aoe_wave_is_special = true
-
-	var immediate_mult: float = 1.0
-	var extra_count: int = 1 if _enraged else 0
-
-	match boss_style:
-		"crab":
-			# Twin seafloor sand-shockwaves racing left & right
-			_attack_vfx.append({"kind": "sand_wave", "time": 0.78, "dur": 0.78, "origin": global_position})
-		"shark":
-			# High-speed horizontal crimson chomp charge across the tank!
-			var d_dir: float = 1.0 if global_position.x < (_left_bound + _right_bound) * 0.5 else -1.0
-			_facing_x = d_dir
-			_dash_timer = 0.48
-			_dash_vel = Vector2(d_dir * 980.0, 0.0)
-			_attack_vfx.append({"kind": "dash_streak", "time": 0.65, "dur": 0.65, "dir": d_dir, "color": Color(1.0, 0.28, 0.24, 1.0)})
-		"squid":
-			# Launches 3-4 tappable glowing Abyssal Ink Orbs!
-			immediate_mult = 0.62
-			_spawn_hazard_volley("ink_orb", 3 + extra_count, hazard_dmg, living_fish, 0)
-			_attack_vfx.append({"kind": "toxic_cloud", "time": 0.72, "dur": 0.72, "color": Color(0.46, 0.14, 0.74, 1.0)})
-		"spearfish":
-			# Blazing lightning spear laser + high-speed piercing dash!
-			var s_dir: float = 1.0 if global_position.x < (_left_bound + _right_bound) * 0.5 else -1.0
-			_facing_x = s_dir
-			_dash_timer = 0.42
-			_dash_vel = Vector2(s_dir * 1150.0, 0.0)
-			_attack_vfx.append({"kind": "spear_beam", "time": 0.65, "dur": 0.65, "dir": s_dir})
-		"kraken":
-			# 3 colossal tentacles erupting straight up from the seafloor!
-			var cols: Array[float] = [lerpf(_left_bound, _right_bound, 0.22), lerpf(_left_bound, _right_bound, 0.50), lerpf(_left_bound, _right_bound, 0.78)]
-			_attack_vfx.append({"kind": "kraken_pillars", "time": 0.92, "dur": 0.92, "xs": cols})
-		"moray":
-			# Toxic emerald venom burst + 2-3 tappable Acid Orbs
-			immediate_mult = 0.68
-			_attack_vfx.append({"kind": "toxic_cloud", "time": 0.85, "dur": 0.85, "color": Color(0.24, 0.92, 0.36, 1.0)})
-			_spawn_hazard_volley("acid_orb", 2 + extra_count, hazard_dmg, living_fish, 0)
-		"hammerhead":
-			# Armored steel ram charge across the arena
-			var h_dir: float = 1.0 if global_position.x < (_left_bound + _right_bound) * 0.5 else -1.0
-			_facing_x = h_dir
-			_dash_timer = 0.46
-			_dash_vel = Vector2(h_dir * 920.0, 0.0)
-			_attack_vfx.append({"kind": "dash_streak", "time": 0.68, "dur": 0.68, "dir": h_dir, "color": Color(0.46, 0.88, 1.0, 1.0)})
-		"jellyfish":
-			# Electric chain burst + 3-4 tappable Voltaic Orbs!
-			immediate_mult = 0.62
-			_spawn_hazard_volley("voltaic_orb", 3 + extra_count, hazard_dmg, living_fish, 0)
-			_spawn_chain_lightning_vfx(center, living_fish)
-		"magma_lobster":
-			# Lobs 4-5 arcing molten Magma Meteors you can tap mid-air!
-			immediate_mult = 0.58
-			_spawn_arcing_meteors("magma_meteor", 4 + extra_count, hazard_dmg)
-			_attack_vfx.append({"kind": "sand_wave", "time": 0.82, "dur": 0.82, "origin": global_position, "color": Color(1.0, 0.44, 0.12, 1.0)})
-		"orca":
-			# Massive sweeping white-foam Tidal Wave Breach!
-			var o_dir: float = 1.0 if global_position.x < (_left_bound + _right_bound) * 0.5 else -1.0
-			_facing_x = o_dir
-			_dash_timer = 0.48
-			_dash_vel = Vector2(o_dir * 860.0, -160.0)
-			_attack_vfx.append({"kind": "tidal_wave", "time": 0.95, "dur": 0.95, "dir": o_dir})
-		"nautilus":
-			# 6 rotating prismatic crystal laser beams + shimmering Crystal Barrier!
-			_crystal_shield_max = maxi(40, int(round(float(max_hp) * 0.14)))
-			_crystal_shield_hp = _crystal_shield_max
-			_attack_vfx.append({"kind": "prism_nova", "time": 0.92, "dur": 0.92})
-		"sawshark":
-			# Launches 3 spinning ghostly Saw-Discs — TAP to DEFLECT them back at the boss!
-			immediate_mult = 0.56
-			var deflect_val: int = maxi(20, int(round(float(max_hp) * 0.045)))
-			_spawn_hazard_volley("saw_disc", 3 + extra_count, hazard_dmg, living_fish, deflect_val)
-		"sea_turtle":
-			# Tectonic quake + 4 falling Reef Boulders from the surface!
-			immediate_mult = 0.60
-			_spawn_falling_boulders(4 + extra_count, hazard_dmg)
-			_attack_vfx.append({"kind": "sand_wave", "time": 0.88, "dur": 0.88, "origin": Vector2((_left_bound + _right_bound) * 0.5, _floor_y), "color": Color(0.86, 0.72, 0.34, 1.0)})
-		"phoenix_ray":
-			# Blazing Sunflare Ray Nova + 3-4 homing Solar Fire Orbs!
-			immediate_mult = 0.64
-			_attack_vfx.append({"kind": "prism_nova", "time": 0.88, "dur": 0.88, "color": Color(1.0, 0.62, 0.16, 1.0)})
-			_spawn_hazard_volley("solar_orb", 3 + extra_count, hazard_dmg, living_fish, 0)
-		"leviathan":
-			# Swirling Cosmic Maelstrom Vortex + Chain Lightning + 4-5 Cosmic Storm Orbs!
-			immediate_mult = 0.65
-			_attack_vfx.append({"kind": "vortex", "time": 1.15, "dur": 1.15})
-			_spawn_chain_lightning_vfx(center, living_fish)
-			_spawn_hazard_volley("storm_orb", 4 + extra_count, hazard_dmg, living_fish, 0)
-		"frost_narwhal":
-			# Arctic Aurora Lance Charge + Glacial Crystal Shield + 3-4 Deflectable Frost Discs!
-			immediate_mult = 0.62
-			var f_dir: float = 1.0 if global_position.x < (_left_bound + _right_bound) * 0.5 else -1.0
-			_facing_x = f_dir
-			_dash_timer = 0.44
-			_dash_vel = Vector2(f_dir * 1080.0, 0.0)
-			_crystal_shield_max = maxi(50, int(round(float(max_hp) * 0.12)))
-			_crystal_shield_hp = _crystal_shield_max
-			_attack_vfx.append({"kind": "spear_beam", "time": 0.72, "dur": 0.72, "dir": f_dir})
-			var f_deflect: int = maxi(28, int(round(float(max_hp) * 0.045)))
-			_spawn_hazard_volley("saw_disc", 3 + extra_count, hazard_dmg, living_fish, f_deflect)
-		"celestial_whale":
-			# Supernova Cosmic Vortex + Prism Nova + Homing Storm Orbs + Arcing Starfall Meteors!
-			immediate_mult = 0.64
-			_attack_vfx.append({"kind": "vortex", "time": 1.20, "dur": 1.20})
-			_attack_vfx.append({"kind": "prism_nova", "time": 0.96, "dur": 0.96, "color": Color(0.56, 0.88, 1.0, 1.0)})
-			_spawn_chain_lightning_vfx(center, living_fish)
-			_spawn_hazard_volley("storm_orb", 3 + extra_count, hazard_dmg, living_fish, 0)
-			_spawn_arcing_meteors("magma_meteor", 2 + extra_count, hazard_dmg)
-		"abyssal_hydra":
-			# Tri-Headed Venom Cloud + 3 Seafloor Abyssal Pillars + Homing Acid & Ink Volley!
-			immediate_mult = 0.62
-			var h_cols: Array[float] = [lerpf(_left_bound, _right_bound, 0.22), lerpf(_left_bound, _right_bound, 0.50), lerpf(_left_bound, _right_bound, 0.78)]
-			_attack_vfx.append({"kind": "kraken_pillars", "time": 0.92, "dur": 0.92, "xs": h_cols})
-			_attack_vfx.append({"kind": "toxic_cloud", "time": 0.88, "dur": 0.88, "color": Color(0.20, 0.96, 0.48, 1.0)})
-			_spawn_hazard_volley("acid_orb", 3 + extra_count, hazard_dmg, living_fish, 0)
-			_spawn_hazard_volley("ink_orb", 2, hazard_dmg, living_fish, 0)
-		"chronos_octopus":
-			# Chronos Astrolabe Barrier + Time Vortex + Deflectable Clockwork Saw-Discs & Voltaic Orbs!
-			immediate_mult = 0.60
-			_crystal_shield_max = maxi(60, int(round(float(max_hp) * 0.14)))
-			_crystal_shield_hp = _crystal_shield_max
-			_attack_vfx.append({"kind": "vortex", "time": 1.12, "dur": 1.12})
-			_attack_vfx.append({"kind": "prism_nova", "time": 0.92, "dur": 0.92, "color": Color(0.84, 0.62, 1.0, 1.0)})
-			var c_deflect: int = maxi(35, int(round(float(max_hp) * 0.045)))
-			_spawn_hazard_volley("saw_disc", 3 + extra_count, hazard_dmg, living_fish, c_deflect)
-			_spawn_hazard_volley("voltaic_orb", 2, hazard_dmg, living_fish, 0)
-		"primordial_sovereign":
-			# Supreme Cataclysm: Golden Vortex + Sunburst Prism Nova + Chain Lightning + Deflectable Discs + Solar & Meteor Rain!
-			immediate_mult = 0.62
-			_attack_vfx.append({"kind": "vortex", "time": 1.25, "dur": 1.25})
-			_attack_vfx.append({"kind": "prism_nova", "time": 1.02, "dur": 1.02, "color": Color(1.0, 0.84, 0.30, 1.0)})
-			_spawn_chain_lightning_vfx(center, living_fish)
-			var p_deflect: int = maxi(45, int(round(float(max_hp) * 0.045)))
-			_spawn_hazard_volley("saw_disc", 2 + extra_count, hazard_dmg, living_fish, p_deflect)
-			_spawn_hazard_volley("solar_orb", 3, hazard_dmg, living_fish, 0)
-			_spawn_arcing_meteors("magma_meteor", 2 + extra_count, hazard_dmg)
-
-	var special_atk: int = maxi(3, int(round(float(base_special_atk) * immediate_mult)))
-	for fish: Node2D in living_fish:
-		if not is_instance_valid(fish):
-			continue
-		if center.distance_to(fish.global_position) <= SPECIAL_AOE_RADIUS:
-			if fish.has_method("take_boss_damage"):
-				fish.call("take_boss_damage", special_atk, center)
-
-	special_unleashed.emit(_telegraph_special_name, center)
-
-
-func _spawn_hazard_volley(kind: String, count: int, dmg: int, living_fish: Array[Node2D], deflect_dmg: int) -> void:
-	var origin: Vector2 = get_combat_center()
-	for i: int in range(count):
-		var target: Node2D = living_fish[i % living_fish.size()] if not living_fish.is_empty() else null
-		var spread_a: float = -PI * 0.85 + (PI * 0.70) * (float(i) / maxf(1.0, float(count - 1))) if count > 1 else -PI * 0.5
-		if movement_mode != "floor":
-			spread_a = (TAU / float(maxi(1, count))) * float(i) + randf_range(-0.25, 0.25)
-		var init_vel := Vector2(cos(spread_a), sin(spread_a)) * randf_range(165.0, 225.0)
-		hazard_spawn_requested.emit(kind, origin, init_vel, dmg, target, deflect_dmg)
-
-
-func _spawn_arcing_meteors(kind: String, count: int, dmg: int) -> void:
-	var origin: Vector2 = get_combat_center() + Vector2(0.0, -34.0)
-	for i: int in range(count):
-		var frac: float = (float(i) / maxf(1.0, float(count - 1))) - 0.5 if count > 1 else 0.0
-		var vx: float = frac * 520.0 + randf_range(-65.0, 65.0)
-		var vy: float = randf_range(-640.0, -500.0)
-		hazard_spawn_requested.emit(kind, origin, Vector2(vx, vy), dmg, null, 0)
-
-
-func _spawn_falling_boulders(count: int, dmg: int) -> void:
-	for i: int in range(count):
-		var frac: float = (float(i) + 0.5) / float(maxi(1, count))
-		var bx: float = lerpf(_left_bound + 30.0, _right_bound - 30.0, frac) + randf_range(-42.0, 42.0)
-		var start_p := Vector2(bx, _top_bound - 20.0 - float(i % 2) * 70.0)
-		hazard_spawn_requested.emit("boulder", start_p, Vector2(randf_range(-28.0, 28.0), randf_range(95.0, 155.0)), dmg, null, 0)
 
 
 func _spawn_chain_lightning_vfx(center: Vector2, targets: Array[Node2D]) -> void:
@@ -957,8 +877,8 @@ func take_damage(raw_atk: int, _hit_from: Vector2) -> int:
 func _die() -> void:
 	if _state == "dead":
 		return
-	if _telegraph_time_left > 0.0:
-		_telegraph_time_left = 0.0
+	if _rhythm_phase_active:
+		_rhythm_phase_active = false
 		telegraph_ended.emit()
 	_state = "dead"
 	remove_from_group("boss_enemies")
@@ -1057,59 +977,16 @@ func _draw() -> void:
 					sp + Vector2(0, -r), sp + Vector2(r * 0.4, 0), sp + Vector2(0, r), sp + Vector2(-r * 0.4, 0)
 				]), Color(0.54, 0.96, 1.0, 0.96))
 
-		# Interactive Telegraphed Special Attack Danger Zone & Clear "TAP NOW!" Parry Reticle
-		if _telegraph_time_left > 0.0:
-			var t_rem: float = clampf(_telegraph_time_left / maxf(0.1, _current_telegraph_duration), 0.0, 1.0)
+		# Dramatic Boss Rhythm Charge Aura while Boss Rhythm Pattern is active!
+		if _rhythm_phase_active:
 			var center_off: Vector2 = get_combat_center() - global_position
-			var parry_r: float = 96.0
-			var pulse: float = 0.86 + 0.14 * sin(_time * 16.0)
-			var urgent: bool = t_rem < 0.35
-
-			# 1. Compact Crimson AoE Danger Zone Ring (275px radius — clean melee footprint, leaves plenty of open water)
-			var danger_r: float = SPECIAL_AOE_RADIUS
-			draw_circle(center_off, danger_r * 0.96, Color(0.92, 0.12, 0.10, 0.055 + 0.045 * (1.0 - t_rem)))
-			var danger_sz: float = danger_r * 2.04
-			_draw_vfx_tex(VFX_DANGER_RING, center_off, Vector2(danger_sz, danger_sz), _time * 0.28, Color(1.0, 0.90, 0.86, (0.64 + 0.24 * (1.0 - t_rem)) * pulse), false)
-
-			# 2. Bright Pulsing Golden Parry Target Reticle + Draining Countdown Arc (Tap ANYTIME before arc runs out!)
-			var glow_col: Color = Color(1.0, 0.78, 0.18, 0.22 * pulse) if not urgent else Color(1.0, 0.42, 0.14, 0.28 * pulse)
-			draw_circle(center_off, parry_r * 0.92, glow_col)
-			var parry_sz: float = parry_r * (2.12 + 0.10 * sin(_time * 16.0))
-			_draw_vfx_tex(VFX_PARRY_RETICLE, center_off, Vector2(parry_sz, parry_sz), _time * 0.75, Color(1.0, 0.98, 0.72, 0.98), false)
-
-			# Crisp radial countdown gauge around the reticle showing exact remaining tap window
-			var arc_r: float = parry_r * 0.78
-			draw_arc(center_off, arc_r, 0.0, TAU, 36, Color(0.12, 0.06, 0.02, 0.45), 9.0, true)
-			var arc_col: Color = Color(1.0, 0.94, 0.36, 0.98) if not urgent else Color(1.0, 0.48, 0.16, 1.0)
-			draw_arc(center_off, arc_r, -PI * 0.5, -PI * 0.5 + TAU * t_rem, 36, arc_col, 7.0, true)
-
-			# Unmistakable high-contrast "TAP NOW!" callout pill right on the boss
-			var pill_w: float = 152.0
-			var pill_h: float = 42.0
-			var pill_pos := center_off + Vector2(-pill_w * 0.5, -pill_h * 0.5)
-			var pill_bg: Color = Color(0.18, 0.07, 0.02, 0.88)
-			var pill_border: Color = Color(1.0, 0.90, 0.34, 0.98) if not urgent else Color(1.0, 0.48, 0.22, 1.0)
-			draw_rect(Rect2(pill_pos - Vector2(3.0, 3.0), Vector2(pill_w + 6.0, pill_h + 6.0)), pill_border, true)
-			draw_rect(Rect2(pill_pos, Vector2(pill_w, pill_h)), pill_bg, true)
-			var font: Font = _default_font if _default_font != null else ThemeDB.fallback_font
-			if font != null:
-				var label_txt: String = "TAP NOW!"
-				draw_string(font, center_off + Vector2(-pill_w * 0.5 + 2.0, 11.0), label_txt, HORIZONTAL_ALIGNMENT_CENTER, pill_w, 26, Color(0.0, 0.0, 0.0, 0.75))
-				draw_string(font, center_off + Vector2(-pill_w * 0.5, 9.0), label_txt, HORIZONTAL_ALIGNMENT_CENTER, pill_w, 26, Color(1.0, 0.96, 0.52, 1.0))
-
-			# Boss-specific telegraph cue (charge lane for chargers, sleek danger rings on seafloor for Kraken)
-			if boss_style in ["shark", "spearfish", "hammerhead", "orca", "frost_narwhal"]:
-				var aim_dir: float = 1.0 if global_position.x < (_left_bound + _right_bound) * 0.5 else -1.0
-				draw_line(center_off, center_off + Vector2(aim_dir * 520.0, 0.0), Color(1.0, 0.38, 0.24, 0.36 * pulse), 8.0, true)
-			elif boss_style in ["kraken", "abyssal_hydra"]:
-				for k_f: float in [0.22, 0.50, 0.78]:
-					var kx: float = lerpf(_left_bound, _right_bound, k_f) - global_position.x
-					var ky: float = _floor_y - global_position.y
-					var ksz: float = 88.0 * pulse
-					_draw_vfx_tex(VFX_DANGER_RING, Vector2(kx, ky), Vector2(ksz, ksz), _time * 1.0, Color(1.0, 0.42, 0.74, 0.82), false)
+			var r_pulse: float = 0.85 + 0.15 * sin(_time * 12.0)
+			var aura_sz: float = 340.0 * r_pulse
+			draw_circle(center_off, 145.0 * r_pulse, Color(1.0, 0.34, 0.18, 0.10 * r_pulse))
+			_draw_vfx_tex(VFX_DANGER_RING, center_off, Vector2(aura_sz, aura_sz), _time * 0.65, Color(1.0, 0.62, 0.32, 0.62 * r_pulse), false)
 
 		# Subtle compact golden glint cue during 0.24s attack wind-up anticipation!
-		if _windup_timer > 0.0 and _telegraph_time_left <= 0.0:
+		if _windup_timer > 0.0 and not _rhythm_phase_active:
 			var w_t: float = 1.0 - clampf(_windup_timer / 0.24, 0.0, 1.0)
 			var glint_sz: float = lerpf(130.0, 52.0, w_t)
 			_draw_vfx_tex(VFX_PARRY_RETICLE, center_local, Vector2(glint_sz, glint_sz), w_t * 1.4, Color(1.0, 0.86, 0.42, 0.74 * (1.0 - w_t * 0.3)), false)
