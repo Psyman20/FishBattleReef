@@ -1,51 +1,68 @@
 # ==============================================================================
-# R8 Full Mode & DEX Optimization Rules for Fish Battle Reef (Godot 4.7.2 + AdMob)
+# R8 & DEX Optimization Rules for Fish Battle Reef (Godot 4.7.2 + AdMob + AGP 9)
 # ==============================================================================
+# Note: AGP 9 runs R8 in Full Mode by default, which strips default <init>()
+# constructors unless explicitly kept via `{ *; }` or `{ <init>(...); }`.
+# Never use -repackageclasses or -mergeinterfacesaggressively with Godot/GMS.
 
-# --- Aggressive R8 DEX Optimization ---
--optimizationpasses 5
--allowaccessmodification
--repackageclasses 'o'
--mergeinterfacesaggressively
-
-# Strip verbose debug/info logging calls from release DEX bytecode
--assumenosideeffects class android.util.Log {
-    public static boolean isLoggable(java.lang.String, int);
-    public static int v(...);
-    public static int d(...);
-    public static int i(...);
-}
-
-# --- Godot 4.7.2 Engine JNI & Plugin Reflection Safety ---
-# Native libgodot_android.so invokes Godot Java classes, fields & methods via JNI.
--keep class org.godotengine.godot.** { *; }
--keep interface org.godotengine.godot.** { *; }
--keep enum org.godotengine.godot.** { *; }
+# --- Godot 4.7.2 Engine JNI, Expansion Downloader & Custom Plugin Safety ---
+-keep class org.godotengine.** { *; }
+-keep interface org.godotengine.** { *; }
+-keep enum org.godotengine.** { *; }
 -keep class com.godot.game.** { *; }
+-keep class com.google.android.vending.** { *; }
+-keep class com.android.vending.** { *; }
 
-# Keep every method annotated with @UsedByGodot in any plugin class
--keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+# Preserve runtime annotations (@UsedByGodot) and generic/inner class metadata
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions,RuntimeVisibleAnnotations
 -keepclassmembers class * {
     @org.godotengine.godot.plugin.UsedByGodot *;
 }
 
-# Keep Android Activity / Service / Provider / BroadcastReceiver components
--keep public class * extends android.app.Activity
--keep public class * extends android.app.Application
--keep public class * extends android.app.Service
--keep public class * extends android.content.BroadcastReceiver
--keep public class * extends android.content.ContentProvider
+# --- Android Framework Components (explicitly preserve constructors & members) ---
+-keep public class * extends android.app.Activity { *; }
+-keep public class * extends android.app.Application { *; }
+-keep public class * extends android.app.Service { *; }
+-keep public class * extends android.content.BroadcastReceiver { *; }
+-keep public class * extends android.content.ContentProvider { *; }
+-keep public class * extends android.app.AppComponentFactory { *; }
+-keep public class * extends androidx.fragment.app.Fragment { *; }
+-keep public class * extends androidx.core.content.FileProvider { *; }
+-keep class androidx.core.content.FileProvider { *; }
+-keep class androidx.core.content.FileProvider$* { *; }
 
-# --- Google Mobile Ads (AdMob) & UMP Consent SDK Safety ---
--keep class com.google.android.gms.ads.** { public *; }
--keep class com.google.android.ump.** { public *; }
+# --- AndroidX Startup, WorkManager, Room, SplashScreen & Lifecycle Safety ---
+# Required under AGP 9 R8 Full Mode so RoomDatabase (WorkDatabase_Impl),
+# WorkManager initializers/mergers, and SplashScreen never lose <init>()!
+-keep class * extends androidx.room.RoomDatabase { *; }
+-keep class * extends androidx.startup.Initializer { *; }
+-keep class androidx.startup.** { *; }
+-keep class androidx.work.** { *; }
+-keep class androidx.room.** { *; }
+-keep class androidx.core.splashscreen.** { *; }
+-keep class * extends androidx.versionedparcelable.VersionedParcelable { *; }
+-keep class * extends androidx.lifecycle.ViewModel { *; }
+-keep class * extends androidx.lifecycle.LifecycleObserver { *; }
+
+# --- Google Mobile Ads (AdMob), Play Services Dynamite & UMP Consent Safety ---
+-keep class com.google.android.gms.ads.** { *; }
+-keep class com.google.android.gms.dynamite.** { *; }
+-keep class com.google.android.gms.common.** { *; }
+-keep class com.google.android.ump.** { *; }
 -keepclassmembers class * extends com.google.android.gms.ads.AdListener { *; }
 -keepclassmembers class * extends com.google.android.gms.ads.FullScreenContentCallback { *; }
+
+# Keep R class resource IDs intact for any dynamic reflection lookup
+-keepclassmembers class **.R$* {
+    public static <fields>;
+}
 
 # Silence harmless R8 warnings from optional third-party / Godot reflection stubs
 -dontwarn org.godotengine.**
 -dontwarn com.google.android.gms.**
 -dontwarn com.google.android.ump.**
+-dontwarn com.google.android.vending.**
+-dontwarn com.android.vending.**
 -dontwarn androidx.**
 -dontwarn kotlin.**
 -dontwarn kotlinx.**

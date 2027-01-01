@@ -1,4 +1,4 @@
-// Gradle build config for Fish Battle Reef (Godot 4.7.2 + AGP 9.0 + R8 Full Mode + DEX Optimization).
+// Gradle build config for Fish Battle Reef (Godot 4.7.2 + AGP 9.0 + R8 DEX Optimization).
 plugins {
     id 'com.android.application'
 }
@@ -134,7 +134,7 @@ android {
 
     packaging {
         resources {
-            excludes += ['META-INF/LICENSE', 'META-INF/NOTICE', 'META-INF/*.kotlin_module']
+            excludes += ['META-INF/LICENSE', 'META-INF/NOTICE']
         }
 
         jniLibs {
@@ -190,9 +190,9 @@ android {
         }
 
         release {
-            // R8 Full Mode code shrinking, obfuscation, DEX optimization & resource shrinking
+            // R8 code shrinking & DEX optimization (keep shrinkResources=false so SplashScreen/Godot/AdMob resources are never stripped)
             minifyEnabled = true
-            shrinkResources = true
+            shrinkResources = false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             zipAlignEnabled = shouldZipAlign()
             signingConfig = shouldSign() ? signingConfigs.release : null
@@ -236,14 +236,11 @@ tasks.register('copyAndRenameBinary', Copy) {
     String exportFormat = getExportFormat()
 
     boolean isAab = exportFormat == "aab"
-    boolean isMono = exportEdition == "mono"
-    String filenameSuffix = isAab ? "${exportEdition}-${exportBuildType}" : exportBuildType
-    if (isMono) {
-        filenameSuffix = isAab ? "${exportEdition}-${exportBuildType}" : "${exportEdition}${exportBuildTypeCapitalized}"
-    }
+    String filenameSuffix = "${exportEdition}-${exportBuildType}"
 
     def outBuildDir = layout.buildDirectory.get().asFile
-    String sourceFilename = isAab ? "${project.name}-${filenameSuffix}.aab" : "android_${filenameSuffix}.apk"
+    String apkName = shouldSign() ? "${project.name}-${filenameSuffix}.apk" : "${project.name}-${filenameSuffix}-unsigned.apk"
+    String sourceFilename = isAab ? "${project.name}-${filenameSuffix}.aab" : apkName
     String sourceFilepath = isAab ? "${outBuildDir}/outputs/bundle/${exportEdition}${exportBuildTypeCapitalized}/$sourceFilename" : "${outBuildDir}/outputs/apk/$exportEdition/$exportBuildType/$sourceFilename"
 
     from sourceFilepath
